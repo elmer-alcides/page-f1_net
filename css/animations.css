@@ -1,0 +1,87 @@
+/* =========================================
+   ANIMACIONES DE LOS PILOTOS
+   ========================================= */
+
+.driver-card {
+    list-style-type: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    cursor: pointer;
+}
+
+.driver-card.show {
+    opacity: 1;
+    transform: translateY(0px);
+}
+
+.driver-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    border-color: var(--accent-color);
+    background: rgba(224, 255, 0, 0.05);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* --- DISEÑO DE IMÁGENES: AUTO Y PILOTO --- */
+.driver-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.driver-card .card-images {
+    position: relative;
+    height: 180px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 4px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-end;
+}
+
+.driver-card .car-img {
+    position: absolute;
+    bottom: -15px;
+    left: -15px;
+    width: 90%;
+    height: auto;
+    object-fit: contain;
+    z-index: 1;
+    transition: transform 0.4s ease;
+    filter: drop-shadow(5px 5px 5px rgba(0,0,0,0.8));
+}
+
+.driver-card .pilot-img {
+    position: absolute;
+    bottom: 0;
+    right: 5px;
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+    z-index: 2;
+    transition: transform 0.4s ease;
+    filter: drop-shadow(-5px 5px 5px rgba(0,0,0,0.8));
+}
+
+.driver-card .driver-number {
+    position: absolute;
+    top: 5px;
+    left: 15px;
+    font-size: 3rem;
+    font-weight: 900;
+    color: rgba(255, 255, 255, 0.08); /* Marca de agua para el número */
+    margin: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.driver-card:hover .pilot-img {
+    transform: scale(1.08) translateY(-5px);
+}
+
+.driver-card:hover .car-img {
+    transform: translateX(15px);
+}
