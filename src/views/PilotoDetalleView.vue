@@ -109,14 +109,19 @@ watch(
           />
         </div>
 
-        <div class="hero__right" :style="{ viewTransitionName: 'f1-driver-portrait' }">
+        <div class="hero__right">
           <span class="hero__big-num">{{ driver.permanentNumber }}</span>
-          <img
+          <div
             v-if="driver.headshotUrl"
-            :src="driver.headshotUrl"
-            :alt="`${driver.givenName} ${driver.familyName}`"
-            class="hero__portrait"
-          />
+            class="hero__portrait-slot"
+            :style="{ viewTransitionName: 'f1-driver-portrait' }"
+          >
+            <img
+              :src="driver.headshotUrl"
+              :alt="`${driver.givenName} ${driver.familyName}`"
+              class="hero__portrait"
+            />
+          </div>
         </div>
       </section>
 
@@ -373,14 +378,22 @@ watch(
   pointer-events: none;
 }
 
+.hero__portrait-slot {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+}
+
 .hero__portrait {
   height: 700px;
   width: auto;
   object-fit: contain;
   object-position: top center;
   margin-top: 12px;
-  position: relative;
-  z-index: 2;
 }
 
 .kpi-grid {

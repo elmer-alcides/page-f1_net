@@ -102,12 +102,17 @@ button {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+::view-transition-image-pair(f1-driver-hero) {
+  isolation: isolate;
+}
+
 ::view-transition-old(f1-driver-hero),
 ::view-transition-new(f1-driver-hero) {
   height: 100%;
   object-fit: cover;
   overflow: hidden;
   border-radius: 12px;
+  mix-blend-mode: normal;
   animation-duration: 0.6s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -118,15 +123,22 @@ button {
   z-index: 2;
 }
 
-::view-transition-old(f1-driver-portrait),
+::view-transition-image-pair(f1-driver-portrait) {
+  isolation: isolate;
+}
+
+::view-transition-old(f1-driver-portrait) {
+  display: none;
+}
+
 ::view-transition-new(f1-driver-portrait) {
+  animation: none;
+  mix-blend-mode: normal;
   height: 100%;
   width: 100%;
   object-fit: contain;
   object-position: top center;
   overflow: hidden;
-  animation-duration: 0.6s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-old(root),
