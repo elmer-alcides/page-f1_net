@@ -78,7 +78,10 @@ watch(
 
     <template v-else>
       <!-- HERO (fiel a F1.Net — Detalle de Piloto en Doop) -->
-      <section class="hero" :style="heroStyle">
+      <section
+        class="hero"
+        :style="{ ...heroStyle, viewTransitionName: 'f1-driver-hero' }"
+      >
         <div class="speed-streaks"></div>
 
         <div class="hero__left">
@@ -118,7 +121,7 @@ watch(
       </section>
 
       <!-- 4 KPIs -->
-      <section class="kpi-grid">
+      <section class="kpi-grid f1-stagger">
         <div class="kpi-card">
           <span class="kpi-card__label">POSICIÓN ACTUAL</span>
           <div class="kpi-card__row">

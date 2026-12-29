@@ -19,7 +19,7 @@ const { season, drivers, loading } = useChampionship();
     <div v-if="loading" class="drivers-grid">
       <SkeletonBlock v-for="n in 8" :key="n" height="265px" radius="10px" />
     </div>
-    <div v-else class="drivers-grid">
+    <div v-else class="drivers-grid f1-stagger">
       <DriverCard v-for="driver in drivers" :key="driver.driverId" :driver="driver" />
     </div>
   </div>

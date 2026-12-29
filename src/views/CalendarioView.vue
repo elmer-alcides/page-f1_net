@@ -18,7 +18,7 @@ const { season, calendar, nextRace, completedRacesCount, loading } = useChampion
 
     <template v-if="loading">
       <SkeletonBlock height="180px" radius="12px" style="margin-bottom: 1.75rem" />
-      <div class="calendar-grid">
+      <div class="calendar-grid f1-stagger">
         <SkeletonBlock v-for="n in 6" :key="n" height="285px" radius="10px" />
       </div>
     </template>
@@ -46,7 +46,7 @@ const { season, calendar, nextRace, completedRacesCount, loading } = useChampion
         </div>
       </section>
 
-      <div class="calendar-grid">
+      <div class="calendar-grid f1-stagger">
         <GrandPrixCard v-for="race in calendar" :key="race.round" :race="race" />
       </div>
     </template>

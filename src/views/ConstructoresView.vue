@@ -19,7 +19,7 @@ const { season, constructors, loading } = useChampionship();
     <div v-if="loading" class="constructors-grid">
       <SkeletonBlock v-for="n in 6" :key="n" height="265px" radius="10px" />
     </div>
-    <div v-else class="constructors-grid">
+    <div v-else class="constructors-grid f1-stagger">
       <ConstructorCard
         v-for="item in constructors"
         :key="item.constructorId"

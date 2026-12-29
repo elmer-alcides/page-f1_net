@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { ArrowRight } from '@lucide/vue';
 import { useChampionship } from '@/composables/useChampionship';
 import { TEAM_REGISTRY } from '@/services/f1-registry';
+import { activeTransitionDriverId } from '@/router';
 import TeamEmblem from '@/components/ui/TeamEmblem.vue';
 import NationalityFlag from '@/components/ui/NationalityFlag.vue';
 import EmptySeasonState from '@/components/ui/EmptySeasonState.vue';
@@ -131,7 +132,7 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
           </RouterLink>
         </div>
 
-        <div class="podium-grid">
+        <div class="podium-grid f1-stagger">
           <RouterLink
             v-for="d in top3Drivers"
             :key="d.driverId"
@@ -140,7 +141,9 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
             :class="`podium-slot--p${d.position}`"
             :style="{
               background: `linear-gradient(105deg, ${TEAM_REGISTRY[d.teamSlug].gradientStart} 0%, ${TEAM_REGISTRY[d.teamSlug].gradientEnd} 100%)`,
+              viewTransitionName: activeTransitionDriverId === d.driverId ? 'f1-driver-hero' : undefined,
             }"
+            @click="activeTransitionDriverId = d.driverId"
           >
             <div class="speed-streaks"></div>
             <div class="podium-card__info">

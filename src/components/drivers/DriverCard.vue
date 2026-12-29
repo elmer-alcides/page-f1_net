@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import type { DriverStanding } from '@/types/f1';
 import { TEAM_REGISTRY } from '@/services/f1-registry';
+import { activeTransitionDriverId } from '@/router';
 import NationalityFlag from '@/components/ui/NationalityFlag.vue';
 
 const props = withDefaults(
@@ -23,6 +24,12 @@ const gradientStyle = computed(() => ({
     :to="`/pilotos/${driver.driverId}`"
     class="driver-card"
     :class="[`driver-card--${variant}`, { 'driver-card--leader': driver.position === 1 }]"
+    :style="
+      activeTransitionDriverId === driver.driverId
+        ? { viewTransitionName: 'f1-driver-hero' }
+        : undefined
+    "
+    @click="activeTransitionDriverId = driver.driverId"
   >
     <div class="driver-card__visual" :style="gradientStyle">
       <div class="speed-streaks"></div>
