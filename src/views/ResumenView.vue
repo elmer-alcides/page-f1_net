@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useChampionship } from '@/composables/useChampionship';
-import DriverCard from '@/components/drivers/DriverCard.vue';
+import { TEAM_REGISTRY } from '@/services/f1-registry';
 import TeamEmblem from '@/components/ui/TeamEmblem.vue';
+import NationalityFlag from '@/components/ui/NationalityFlag.vue';
 import EmptySeasonState from '@/components/ui/EmptySeasonState.vue';
 
 const { season, drivers, constructors, nextRace, calendar, completedRacesCount, loading, error } =
@@ -99,24 +100,41 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
         </div>
 
         <div class="podium-grid">
-          <DriverCard
-            v-if="top3Drivers[0]"
-            :driver="top3Drivers[0]"
-            variant="podium-leader"
-            class="podium-slot podium-slot--p1"
-          />
-          <DriverCard
-            v-if="top3Drivers[1]"
-            :driver="top3Drivers[1]"
-            variant="podium"
-            class="podium-slot podium-slot--p2"
-          />
-          <DriverCard
-            v-if="top3Drivers[2]"
-            :driver="top3Drivers[2]"
-            variant="podium"
-            class="podium-slot podium-slot--p3"
-          />
+          <RouterLink
+            v-for="d in top3Drivers"
+            :key="d.driverId"
+            :to="`/pilotos/${d.driverId}`"
+            class="podium-card"
+            :class="`podium-slot--p${d.position}`"
+            :style="{
+              background: `linear-gradient(105deg, ${TEAM_REGISTRY[d.teamSlug].gradientStart} 0%, ${TEAM_REGISTRY[d.teamSlug].gradientEnd} 100%)`,
+              borderColor: `${TEAM_REGISTRY[d.teamSlug].color}66`,
+            }"
+          >
+            <div class="speed-streaks"></div>
+            <div class="podium-card__info">
+              <strong class="podium-card__rank">{{ d.position }}°</strong>
+              <div class="podium-card__name">
+                <span>{{ d.givenName }}</span>
+                <strong>{{ d.familyName.toUpperCase() }}</strong>
+              </div>
+              <span class="podium-card__team">{{ d.teamName }}</span>
+              <div class="podium-card__meta">
+                <NationalityFlag :code="d.countryCode" :size="16" />
+                <span>#{{ d.permanentNumber }}</span>
+              </div>
+              <div class="podium-card__pts">
+                <strong>{{ d.points }}</strong>
+                <span>PTS</span>
+              </div>
+            </div>
+            <img
+              v-if="d.headshotUrl"
+              :src="d.headshotUrl"
+              :alt="`${d.givenName} ${d.familyName}`"
+              class="podium-card__photo"
+            />
+          </RouterLink>
         </div>
       </section>
 
@@ -375,16 +393,105 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
   align-items: end;
 }
 
-.podium-slot--p2 {
-  order: 1;
+.podium-card {
+  position: relative;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  min-height: 205px;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.podium-card:hover {
+  transform: translateY(-4px);
 }
 
 .podium-slot--p1 {
   order: 2;
+  min-height: 248px;
+}
+
+.podium-slot--p2 {
+  order: 1;
 }
 
 .podium-slot--p3 {
   order: 3;
+}
+
+.podium-card__info {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  max-width: 55%;
+}
+
+.podium-card__rank {
+  font-size: 1.65rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.podium-card__name {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 0.96rem;
+  line-height: 1.1;
+}
+
+.podium-card__team {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 2px;
+}
+
+.podium-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.podium-card__pts {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.podium-card__pts strong {
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.podium-card__pts span {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.podium-card__photo {
+  position: absolute;
+  right: 4px;
+  top: 10px;
+  width: 56%;
+  height: 230%;
+  object-fit: contain;
+  object-position: top center;
+  z-index: 2;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
 }
 
 .standings-grid {

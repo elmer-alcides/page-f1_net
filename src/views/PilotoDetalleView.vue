@@ -9,7 +9,7 @@ import NationalityFlag from '@/components/ui/NationalityFlag.vue';
 import EmptySeasonState from '@/components/ui/EmptySeasonState.vue';
 
 const route = useRoute();
-const { season, drivers } = useChampionship();
+const { season, drivers, calendar } = useChampionship();
 
 const results = ref<DriverRaceResult[]>([]);
 const loadingResults = ref(false);
@@ -57,18 +57,26 @@ watch(
     <div v-if="!driver || !teamMeta" class="loading-shell">Cargando ficha del piloto...</div>
 
     <template v-else>
+      <!-- HERO (fiel a F1.Net — Detalle de Piloto en Doop) -->
       <section class="hero" :style="heroStyle">
         <div class="speed-streaks"></div>
 
         <div class="hero__left">
+          <div class="hero__stripes" aria-hidden="true"><span></span><span></span></div>
           <div class="hero__given">{{ driver.givenName }}</div>
           <h1 class="hero__family">{{ driver.familyName.toUpperCase() }}</h1>
 
           <div class="hero__meta">
-            <NationalityFlag :code="driver.countryCode" :size="20" />
+            <NationalityFlag :code="driver.countryCode" :size="18" />
             <span>{{ driver.nationality }}</span>
             <span>{{ driver.teamName }}</span>
             <strong>#{{ driver.permanentNumber }}</strong>
+          </div>
+
+          <div class="hero__pill">
+            <strong :style="{ color: teamMeta.color }">P{{ driver.position }}</strong>
+            <span>{{ driver.points }} PTS</span>
+            <span>{{ driver.wins }} {{ driver.wins === 1 ? 'VICTORIA' : 'VICTORIAS' }}</span>
           </div>
 
           <img
@@ -89,88 +97,125 @@ watch(
         </div>
       </section>
 
+      <!-- 4 KPIs -->
       <section class="kpi-grid">
-        <div class="kpi-card">
+        <div class="kpi-card" :style="{ borderColor: `${teamMeta.color}66` }">
           <span class="kpi-card__label">POSICIÓN ACTUAL</span>
-          <strong class="kpi-card__val" :style="{ color: teamMeta.color }">{{ driver.position }}°</strong>
+          <div class="kpi-card__row">
+            <strong class="kpi-card__val">{{ driver.position }}°</strong>
+            <span v-if="driver.position === 1" class="kpi-card__unit">LÍDER</span>
+          </div>
         </div>
-        <div class="kpi-card">
+        <div class="kpi-card" :style="{ borderColor: `${teamMeta.color}66` }">
           <span class="kpi-card__label">PUNTOS {{ season }}</span>
-          <strong class="kpi-card__val">{{ driver.points }}</strong>
+          <div class="kpi-card__row">
+            <strong class="kpi-card__val" :style="{ color: teamMeta.color }">{{ driver.points }}</strong>
+            <span class="kpi-card__unit">PT</span>
+          </div>
         </div>
         <div class="kpi-card">
           <span class="kpi-card__label">VICTORIAS</span>
-          <strong class="kpi-card__val">{{ driver.wins }}</strong>
+          <div class="kpi-card__row">
+            <strong class="kpi-card__val">{{ driver.wins }}</strong>
+            <span class="kpi-card__unit">GP</span>
+          </div>
         </div>
         <div class="kpi-card">
           <span class="kpi-card__label">CARRERAS DISPUTADAS</span>
-          <strong class="kpi-card__val">{{ results.length }}</strong>
-        </div>
-      </section>
-
-      <section class="bio-card">
-        <h2 class="sub-title">FICHA DEL PILOTO</h2>
-        <div class="bio-grid">
-          <div>
-            <span class="bio-label">NOMBRE COMPLETO</span>
-            <strong>{{ driver.givenName }} {{ driver.familyName }}</strong>
-          </div>
-          <div>
-            <span class="bio-label">ESCUDERÍA</span>
-            <strong :style="{ color: teamMeta.color }">{{ driver.teamName }}</strong>
-          </div>
-          <div>
-            <span class="bio-label">NACIMIENTO</span>
-            <strong>{{ driver.dateOfBirth }}</strong>
-          </div>
-          <div>
-            <span class="bio-label">CÓDIGO / DORSAL</span>
-            <strong>{{ driver.code }} #{{ driver.permanentNumber }}</strong>
+          <div class="kpi-card__row">
+            <strong class="kpi-card__val">{{ results.length }}</strong>
+            <span class="kpi-card__unit">DE {{ calendar.length || 23 }}</span>
           </div>
         </div>
       </section>
 
-      <section class="results-section">
-        <h2 class="sub-title">RESULTADOS EN LA TEMPORADA {{ season }}</h2>
-
-        <div v-if="loadingResults" class="loading-shell">Cargando historial de carreras...</div>
-
-        <EmptySeasonState
-          v-else-if="results.length === 0"
-          badge="TEMPORADA SIN INICIAR — RONDA 0"
-          title="Todavía no hay resultados registrados"
-          description="Cuando se dispute la primera carrera de la temporada, acá vas a ver el puesto final, puntos sumados y victorias de cada Gran Premio."
-        />
-
-        <div v-else class="results-grid">
-          <article
-            v-for="r in results"
-            :key="r.round"
-            class="race-chip"
-            :class="{ 'race-chip--win': r.position === 1 }"
-            :style="r.position === 1 ? { borderColor: `${teamMeta.color}80` } : undefined"
-          >
-            <div>
-              <span
-                class="race-chip__round"
-                :style="r.position === 1 ? { color: teamMeta.color } : undefined"
-              >
-                R{{ String(r.round).padStart(2, '0') }} {{ r.country.toUpperCase() }}
-              </span>
-              <strong class="race-chip__circuit">{{ r.locality }}</strong>
+      <!-- 2 COLUMNAS: FICHA DEL PILOTO (IZQ) + TABLA RESULTADOS (DER) -->
+      <section class="detail-columns">
+        <aside class="panel bio-panel">
+          <div class="panel__head">
+            <h2 class="panel__title" :style="{ color: teamMeta.color }">FICHA DEL PILOTO</h2>
+          </div>
+          <dl class="bio-list">
+            <div class="bio-row">
+              <dt>NOMBRE COMPLETO</dt>
+              <dd>{{ driver.givenName }} {{ driver.familyName }}</dd>
             </div>
-            <span
-              class="race-chip__pos"
-              :style="
-                r.position === 1
-                  ? { background: teamMeta.color, color: '#050505' }
-                  : undefined
-              "
-            >
-              {{ r.position ? `P${r.position}` : r.positionText }}
-            </span>
-          </article>
-        </div>
+            <div class="bio-row">
+              <dt>NACIONALIDAD</dt>
+              <dd class="bio-flag">
+                <NationalityFlag :code="driver.countryCode" :size="16" />
+                <span>{{ driver.nationality }}</span>
+              </dd>
+            </div>
+            <div class="bio-row">
+              <dt>FECHA DE NACIMIENTO</dt>
+              <dd>{{ driver.dateOfBirth }}</dd>
+            </div>
+            <div class="bio-row">
+              <dt>CÓDIGO FIA</dt>
+              <dd :style="{ color: teamMeta.color }">{{ driver.code }}</dd>
+            </div>
+            <div class="bio-row">
+              <dt>ESCUDERÍA</dt>
+              <dd :style="{ color: teamMeta.color }">{{ driver.teamName }}</dd>
+            </div>
+            <div class="bio-row">
+              <dt>DORSAL PERMANENTE</dt>
+              <dd>#{{ driver.permanentNumber }}</dd>
+            </div>
+          </dl>
+        </aside>
+
+        <section class="panel results-panel">
+          <div class="panel__head">
+            <h2 class="panel__title" :style="{ color: teamMeta.color }">
+              RESULTADOS DE LA TEMPORADA {{ season }}
+            </h2>
+            <span class="panel__sub">PUESTO Y PUNTOS POR GP</span>
+          </div>
+
+          <div v-if="loadingResults" class="loading-shell">Cargando historial de carreras...</div>
+
+          <div v-else-if="results.length === 0" class="results-empty-wrap">
+            <EmptySeasonState
+              badge="TEMPORADA SIN INICIAR — RONDA 0"
+              title="Todavía no hay resultados registrados"
+              description="Cuando se dispute la primera carrera de la temporada, acá vas a ver el puesto final, puntos sumados y victorias de cada Gran Premio."
+            />
+          </div>
+
+          <div v-else class="results-table">
+            <div class="res-row res-row--head">
+              <span>RONDA</span>
+              <span>GRAN PREMIO</span>
+              <span class="col-center">PUESTO</span>
+              <span class="col-right">PUNTOS</span>
+            </div>
+
+            <div v-for="r in results" :key="r.round" class="res-row">
+              <span class="res-round">R{{ String(r.round).padStart(2, '0') }}</span>
+              <strong class="res-gp">{{ r.raceName.toUpperCase() }}</strong>
+              <span class="col-center">
+                <span
+                  v-if="r.position === 1"
+                  class="pos-pill pos-pill--win"
+                  :style="{ background: teamMeta.color, color: '#050505' }"
+                >
+                  P1 GANÓ
+                </span>
+                <span v-else class="pos-pill">
+                  {{ r.position ? `P${r.position}` : r.positionText }}
+                </span>
+              </span>
+              <span
+                class="col-right res-pts"
+                :style="r.points > 0 ? { color: teamMeta.color } : undefined"
+              >
+                {{ r.points }} PT
+              </span>
+            </div>
+          </div>
+        </section>
       </section>
     </template>
   </div>
@@ -185,7 +230,7 @@ watch(
   display: inline-block;
   color: rgba(255, 255, 255, 0.72);
   text-decoration: none;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 1px;
   margin-bottom: 1rem;
@@ -201,66 +246,97 @@ watch(
   border: 1px solid rgba(255, 255, 255, 0.16);
   overflow: hidden;
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
+  grid-template-columns: 1.15fr 0.85fr;
   align-items: end;
-  padding: 2rem 2.25rem 0 2.25rem;
-  min-height: 360px;
-  margin-bottom: 1.5rem;
+  padding: 0 2.25rem;
+  min-height: 365px;
+  margin-bottom: 1.35rem;
 }
 
 .hero__left {
   position: relative;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   padding-bottom: 1.25rem;
+}
+
+.hero__stripes {
+  display: inline-flex;
+  gap: 5px;
+  height: 38px;
+  margin-bottom: 10px;
+}
+
+.hero__stripes span {
+  width: 2.5px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.75);
 }
 
 .hero__given {
   font-family: var(--font-brush);
-  font-size: 2.8rem;
-  line-height: 1;
+  font-size: 2.55rem;
+  line-height: 0.95;
   color: #ffffff;
 }
 
 .hero__family {
-  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-size: clamp(2.1rem, 3.8vw, 3.35rem);
   font-weight: 900;
-  line-height: 0.95;
+  line-height: 0.98;
   letter-spacing: 1px;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 .hero__meta {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
-  font-size: 0.9rem;
+  gap: 12px;
+  font-size: 0.86rem;
   font-weight: 700;
+  margin-bottom: 0.85rem;
+}
+
+.hero__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(5, 5, 5, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 5px 16px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.8px;
   margin-bottom: 1.15rem;
 }
 
 .hero__car {
   width: 100%;
-  max-width: 540px;
+  max-width: 520px;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
 }
 
 .hero__right {
   position: relative;
   z-index: 2;
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: flex-start;
-  height: 350px;
+  height: 365px;
   overflow: hidden;
 }
 
 .hero__big-num {
   position: absolute;
-  right: 16px;
-  top: 4px;
-  font-size: 11.5rem;
+  right: 12px;
+  top: 26px;
+  font-size: 12rem;
   font-weight: 900;
   color: transparent;
   -webkit-text-stroke: 2px rgba(5, 5, 5, 0.34);
@@ -269,11 +345,11 @@ watch(
 }
 
 .hero__portrait {
-  height: 680px;
+  height: 700px;
   width: auto;
   object-fit: contain;
   object-position: top center;
-  margin-top: 10px;
+  margin-top: 12px;
   position: relative;
   z-index: 2;
 }
@@ -282,134 +358,217 @@ watch(
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.35rem;
 }
 
 .kpi-card {
   background: var(--color-bg-panel);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 1.05rem 1.2rem;
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .kpi-card__label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
-  color: var(--color-ink-muted);
-  letter-spacing: 0.9px;
+  color: var(--color-accent);
+  letter-spacing: 1px;
+}
+
+.kpi-card__row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .kpi-card__val {
   font-size: 2rem;
   font-weight: 900;
-  line-height: 1.05;
+  line-height: 1;
 }
 
-.bio-card {
-  background: var(--color-bg-panel);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 1.25rem 1.4rem;
-  margin-bottom: 1.75rem;
-}
-
-.sub-title {
-  font-size: 1.15rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.9px;
-  color: var(--color-accent);
-  margin-bottom: 1rem;
-}
-
-.bio-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
-  font-size: 0.92rem;
-}
-
-.bio-label {
-  display: block;
-  font-size: 0.68rem;
+.kpi-card__unit {
+  font-size: 0.76rem;
   font-weight: 800;
   color: var(--color-ink-muted);
   letter-spacing: 0.8px;
-  margin-bottom: 4px;
 }
 
-.results-grid {
+.detail-columns {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.75rem;
+  grid-template-columns: 0.72fr 1.28fr;
+  gap: 1.25rem;
+  align-items: start;
 }
 
-.race-chip {
+.panel {
   background: var(--color-bg-panel);
   border: 1px solid var(--color-border);
   border-radius: 6px;
-  padding: 0.7rem 0.8rem;
+  overflow: hidden;
+}
+
+.panel__head {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--color-border-subtle);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 1rem;
 }
 
-.race-chip__round {
-  display: block;
-  font-size: 0.66rem;
-  font-weight: 800;
-  color: var(--color-ink-muted);
-}
-
-.race-chip__circuit {
+.panel__title {
   font-size: 0.84rem;
-  font-weight: 800;
-}
-
-.race-chip__pos {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  font-size: 0.78rem;
   font-weight: 900;
-  padding: 3px 8px;
-  border-radius: 4px;
-  flex-shrink: 0;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
 }
 
-@media (max-width: 1120px) {
-  .results-grid {
-    grid-template-columns: repeat(4, 1fr);
+.panel__sub {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.9px;
+}
+
+.bio-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.bio-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  gap: 1rem;
+  font-size: 0.86rem;
+}
+
+.bio-row:last-child {
+  border-bottom: none;
+}
+
+.bio-row dt {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.8px;
+}
+
+.bio-row dd {
+  font-weight: 800;
+  text-align: right;
+}
+
+.bio-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.results-empty-wrap {
+  padding: 1.5rem;
+}
+
+.res-row {
+  display: grid;
+  grid-template-columns: 62px 1fr 110px 76px;
+  align-items: center;
+  padding: 0.72rem 1.25rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  gap: 10px;
+  font-size: 0.86rem;
+}
+
+.res-row:last-child {
+  border-bottom: none;
+}
+
+.res-row--head {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.9px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.res-round {
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.res-gp {
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col-center {
+  text-align: center;
+}
+
+.col-right {
+  text-align: right;
+}
+
+.pos-pill {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  padding: 2px 10px;
+  border-radius: 4px;
+}
+
+.pos-pill--win {
+  border-color: transparent;
+}
+
+.res-pts {
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+@media (max-width: 1024px) {
+  .detail-columns {
+    grid-template-columns: 1fr;
   }
   .hero {
-    min-height: 310px;
-    padding: 1.5rem 1.75rem 0 1.75rem;
+    min-height: 320px;
+    padding: 0 1.5rem;
   }
-  .hero__portrait {
-    height: 290px;
+  .hero__right {
+    height: 320px;
   }
 }
 
 @media (max-width: 720px) {
   .hero {
     grid-template-columns: 1fr;
-    padding: 1.25rem 1rem 1rem 1rem;
+    padding: 1.15rem 1rem 0.9rem 1rem;
     min-height: auto;
   }
+  .hero__stripes,
   .hero__right {
     display: none;
   }
-  .hero__given {
-    font-size: 2rem;
-  }
-  .kpi-grid,
-  .bio-grid,
-  .results-grid {
+  .kpi-grid {
     grid-template-columns: 1fr 1fr;
     gap: 0.65rem;
+  }
+  .res-row {
+    grid-template-columns: 44px 1fr 84px 54px;
+    padding: 0.62rem 0.85rem;
+    font-size: 0.78rem;
   }
 }
 </style>

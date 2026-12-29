@@ -57,15 +57,17 @@ const gradientStyle = computed(() => ({
 
     <div class="driver-card__body" :style="{ borderTopColor: teamMeta.color }">
       <div class="driver-card__info">
-        <span class="driver-card__given">{{ driver.givenName }}</span>
-        <strong class="driver-card__family" :style="variant === 'grid' ? undefined : undefined">
-          {{ driver.familyName }}
-        </strong>
-        <span class="driver-card__team" :style="{ color: teamMeta.color }">
+        <span class="driver-card__fullname">
+          <span class="driver-card__given">{{ driver.givenName }}</span>
+          <strong class="driver-card__family" :style="{ color: teamMeta.color }">
+            {{ driver.familyName }}
+          </strong>
+        </span>
+        <span class="driver-card__team">
           {{ driver.teamName }}
         </span>
       </div>
-      <NationalityFlag :code="driver.countryCode" :size="24" />
+      <NationalityFlag :code="driver.countryCode" :size="22" />
     </div>
   </RouterLink>
 </template>
@@ -198,30 +200,33 @@ const gradientStyle = computed(() => ({
   min-width: 0;
 }
 
+.driver-card__fullname {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: wrap;
+  line-height: 1.1;
+}
+
 .driver-card__given {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--color-ink-muted);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #ffffff;
   text-transform: uppercase;
-  letter-spacing: 0.7px;
 }
 
 .driver-card__family {
-  font-size: 1.15rem;
+  font-size: 1.02rem;
   font-weight: 900;
   text-transform: uppercase;
   line-height: 1.1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .driver-card__team {
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
-  margin-top: 2px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  margin-top: 3px;
 }
 
 @media (max-width: 640px) {
