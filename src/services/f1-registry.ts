@@ -1,0 +1,258 @@
+import type { TeamMeta, TeamSlug } from '@/types/f1';
+
+export const TEAM_REGISTRY: Record<TeamSlug, TeamMeta> = {
+  mercedes: {
+    slug: 'mercedes',
+    displayName: 'Mercedes',
+    color: '#27F4D2',
+    gradientStart: '#072622',
+    gradientEnd: '#27F4D2',
+    country: 'Alemania',
+    countryCode: 'DE',
+    carUrl: '/assets/cars/mercedes.webp',
+    logoUrl: '/assets/logos/mercedes.webp',
+    logoScaleClass: 'standard',
+  },
+  ferrari: {
+    slug: 'ferrari',
+    displayName: 'Ferrari',
+    color: '#E8002D',
+    gradientStart: '#3D000B',
+    gradientEnd: '#E8002D',
+    country: 'Italia',
+    countryCode: 'IT',
+    carUrl: '/assets/cars/ferrari.webp',
+    logoUrl: '/assets/logos/ferrari.webp',
+    logoScaleClass: 'tall',
+  },
+  redbullracing: {
+    slug: 'redbullracing',
+    displayName: 'Red Bull Racing',
+    color: '#3671C6',
+    gradientStart: '#0D1B38',
+    gradientEnd: '#3671C6',
+    country: 'Austria',
+    countryCode: 'AT',
+    carUrl: '/assets/cars/redbullracing.webp',
+    logoUrl: '/assets/logos/redbullracing.webp',
+    logoScaleClass: 'wide',
+  },
+  mclaren: {
+    slug: 'mclaren',
+    displayName: 'McLaren',
+    color: '#FF8000',
+    gradientStart: '#3D1D00',
+    gradientEnd: '#FF8000',
+    country: 'Reino Unido',
+    countryCode: 'GB',
+    carUrl: '/assets/cars/mclaren.webp',
+    logoUrl: '/assets/logos/mclaren.webp',
+    logoScaleClass: 'wide',
+  },
+  astonmartin: {
+    slug: 'astonmartin',
+    displayName: 'Aston Martin',
+    color: '#229971',
+    gradientStart: '#07261C',
+    gradientEnd: '#229971',
+    country: 'Reino Unido',
+    countryCode: 'GB',
+    carUrl: '/assets/cars/astonmartin.webp',
+    logoUrl: '/assets/logos/astonmartin.webp',
+    logoScaleClass: 'wide',
+  },
+  alpine: {
+    slug: 'alpine',
+    displayName: 'Alpine F1 Team',
+    color: '#0093CC',
+    gradientStart: '#002438',
+    gradientEnd: '#0093CC',
+    country: 'Francia',
+    countryCode: 'FR',
+    carUrl: '/assets/cars/alpine.webp',
+    logoUrl: '/assets/logos/alpine.webp',
+    logoScaleClass: 'standard',
+  },
+  haasf1team: {
+    slug: 'haasf1team',
+    displayName: 'Haas F1 Team',
+    color: '#B6BABD',
+    gradientStart: '#1D2024',
+    gradientEnd: '#7B8086',
+    country: 'Estados Unidos',
+    countryCode: 'US',
+    carUrl: '/assets/cars/haasf1team.webp',
+    logoUrl: '/assets/logos/haasf1team.webp',
+    logoScaleClass: 'standard',
+  },
+  williams: {
+    slug: 'williams',
+    displayName: 'Williams',
+    color: '#1868DB',
+    gradientStart: '#071B3B',
+    gradientEnd: '#1868DB',
+    country: 'Reino Unido',
+    countryCode: 'GB',
+    carUrl: '/assets/cars/williams.webp',
+    logoUrl: '/assets/logos/williams.webp',
+    logoScaleClass: 'standard',
+  },
+  racingbulls: {
+    slug: 'racingbulls',
+    displayName: 'RB F1 Team',
+    color: '#6692FF',
+    gradientStart: '#0E1C47',
+    gradientEnd: '#6692FF',
+    country: 'Italia',
+    countryCode: 'IT',
+    carUrl: '/assets/cars/racingbulls.webp',
+    logoUrl: '/assets/logos/racingbulls.webp',
+    logoScaleClass: 'wide',
+  },
+  audi: {
+    slug: 'audi',
+    displayName: 'Audi',
+    color: '#C42B3E',
+    gradientStart: '#300910',
+    gradientEnd: '#C42B3E',
+    country: 'Alemania',
+    countryCode: 'DE',
+    carUrl: '/assets/cars/audi.webp',
+    logoUrl: '/assets/logos/audi.webp',
+    logoScaleClass: 'wide',
+  },
+  cadillac: {
+    slug: 'cadillac',
+    displayName: 'Cadillac F1 Team',
+    color: '#D4AF37',
+    gradientStart: '#2A2208',
+    gradientEnd: '#B59429',
+    country: 'Estados Unidos',
+    countryCode: 'US',
+    carUrl: '/assets/cars/cadillac.webp',
+    logoUrl: '/assets/logos/cadillac.webp',
+    logoScaleClass: 'wide',
+  },
+};
+
+export function resolveTeamSlug(teamName: string): TeamSlug {
+  const normalized = teamName.toLowerCase().trim();
+  if (normalized.includes('mercedes')) return 'mercedes';
+  if (normalized.includes('ferrari')) return 'ferrari';
+  if (normalized.includes('red bull')) return 'redbullracing';
+  if (normalized.includes('mclaren')) return 'mclaren';
+  if (normalized.includes('aston')) return 'astonmartin';
+  if (normalized.includes('alpine')) return 'alpine';
+  if (normalized.includes('haas')) return 'haasf1team';
+  if (normalized.includes('williams')) return 'williams';
+  if (normalized.includes('rb') || normalized.includes('racing bulls') || normalized.includes('visa')) {
+    return 'racingbulls';
+  }
+  if (normalized.includes('audi') || normalized.includes('sauber') || normalized.includes('kick')) {
+    return 'audi';
+  }
+  if (normalized.includes('cadillac')) return 'cadillac';
+  return 'mercedes';
+}
+
+export function getTeamMeta(teamName: string): TeamMeta {
+  return TEAM_REGISTRY[resolveTeamSlug(teamName)];
+}
+
+const NATIONALITY_TO_CODE: Record<string, string> = {
+  Italian: 'IT',
+  Dutch: 'NL',
+  British: 'GB',
+  Monegasque: 'MC',
+  Australian: 'AU',
+  French: 'FR',
+  'New Zealander': 'NZ',
+  Argentine: 'AR',
+  Spanish: 'ES',
+  German: 'DE',
+  Brazilian: 'BR',
+  Thai: 'TH',
+  Finnish: 'FI',
+  Canadian: 'CA',
+  Mexican: 'MX',
+  Japanese: 'JP',
+  American: 'US',
+  Austrian: 'AT',
+  Swiss: 'CH',
+  Danish: 'DK',
+  Chinese: 'CN',
+  Swedish: 'SE',
+};
+
+const COUNTRY_TO_CODE: Record<string, string> = {
+  Australia: 'AU',
+  China: 'CN',
+  Japan: 'JP',
+  Bahrain: 'BH',
+  'Saudi Arabia': 'SA',
+  USA: 'US',
+  'United States': 'US',
+  Canada: 'CA',
+  Monaco: 'MC',
+  Spain: 'ES',
+  Austria: 'AT',
+  UK: 'GB',
+  'United Kingdom': 'GB',
+  Belgium: 'BE',
+  Hungary: 'HU',
+  Netherlands: 'NL',
+  Italy: 'IT',
+  Azerbaijan: 'AZ',
+  Malaysia: 'MY',
+  Singapore: 'SG',
+  Mexico: 'MX',
+  Brazil: 'BR',
+  Qatar: 'QA',
+  UAE: 'AE',
+  'United Arab Emirates': 'AE',
+};
+
+export function getCountryCodeFromNationality(nationality: string): string {
+  return NATIONALITY_TO_CODE[nationality] || 'UN';
+}
+
+export function getCountryCodeFromCountry(country: string): string {
+  return COUNTRY_TO_CODE[country] || 'UN';
+}
+
+const CIRCUIT_TRACK_MAP: Record<string, { slug: string; invert?: boolean }> = {
+  albert_park: { slug: 'Australia' },
+  shanghai: { slug: 'China' },
+  suzuka: { slug: 'Japan' },
+  bahrain: { slug: 'Bahrain' },
+  jeddah: { slug: 'Saudi%20Arabia' },
+  miami: { slug: 'Miami' },
+  villeneuve: { slug: 'Canada' },
+  monaco: { slug: 'Monaco', invert: true },
+  catalunya: { slug: 'Spain' },
+  red_bull_ring: { slug: 'Austria' },
+  silverstone: { slug: 'Great%20Britain' },
+  spa: { slug: 'Belgium' },
+  hungaroring: { slug: 'Hungary', invert: true },
+  zandvoort: { slug: 'Netherlands' },
+  monza: { slug: 'Italy' },
+  madring: { slug: 'Spain' },
+  baku: { slug: 'Azerbaijan' },
+  sepang: { slug: 'Malaysia' },
+  marina_bay: { slug: 'Singapore' },
+  americas: { slug: 'USA' },
+  rodriguez: { slug: 'Mexico' },
+  interlagos: { slug: 'Brazil' },
+  vegas: { slug: 'Las%20Vegas' },
+  losail: { slug: 'Qatar' },
+  yas_marina: { slug: 'Abu%20Dhabi' },
+};
+
+export function getCircuitTrackAsset(circuitId: string, country: string): { url: string; invert: boolean } {
+  const mapped = CIRCUIT_TRACK_MAP[circuitId];
+  const slug = mapped?.slug || encodeURIComponent(country);
+  return {
+    url: `https://media.formula1.com/image/upload/c_fit,h_200/q_auto/v1740000000/content/dam/fom-website/2018-redesign-assets/Track%20icons%204x3/${slug}%20carbon.png`,
+    invert: Boolean(mapped?.invert),
+  };
+}
