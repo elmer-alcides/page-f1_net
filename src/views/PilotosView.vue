@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { useChampionship } from '@/composables/useChampionship';
+import DriverCard from '@/components/drivers/DriverCard.vue';
+
+const { season, drivers, loading } = useChampionship();
+</script>
+
+<template>
+  <div class="pilotos-page container">
+    <div class="page-head">
+      <div>
+        <span class="section-kicker">PARRILLA OFICIAL {{ season }}</span>
+        <h1 class="section-title">TODOS LOS PILOTOS</h1>
+      </div>
+      <span class="page-count">{{ drivers.length }} PILOTOS</span>
+    </div>
+
+    <div v-if="loading" class="loading-shell">Cargando pilotos...</div>
+    <div v-else class="drivers-grid">
+      <DriverCard v-for="driver in drivers" :key="driver.driverId" :driver="driver" />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.pilotos-page {
+  padding-block: 2rem 3rem;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+
+.page-count {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-ink-muted);
+  letter-spacing: 1px;
+}
+
+.drivers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.2rem;
+}
+
+@media (max-width: 1120px) {
+  .drivers-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .pilotos-page {
+    padding-block: 1.25rem 2rem;
+  }
+  .drivers-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+}
+</style>

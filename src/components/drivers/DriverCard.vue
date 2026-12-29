@@ -1,0 +1,217 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import type { DriverStanding } from '@/types/f1';
+import { TEAM_REGISTRY } from '@/services/f1-registry';
+import NationalityFlag from '@/components/ui/NationalityFlag.vue';
+
+const props = withDefaults(
+  defineProps<{
+    driver: DriverStanding;
+    variant?: 'grid' | 'podium' | 'podium-leader';
+  }>(),
+  { variant: 'grid' },
+);
+
+const teamMeta = computed(() => TEAM_REGISTRY[props.driver.teamSlug]);
+const gradientStyle = computed(() => ({
+  background: `linear-gradient(105deg, ${teamMeta.value.gradientStart} 0%, ${teamMeta.value.gradientEnd} 100%)`,
+}));
+</script>
+
+<template>
+  <RouterLink
+    :to="`/pilotos/${driver.driverId}`"
+    class="driver-card"
+    :class="[`driver-card--${variant}`, { 'driver-card--leader': driver.position === 1 }]"
+  >
+    <div class="driver-card__visual" :style="gradientStyle">
+      <div class="speed-streaks"></div>
+      <span
+        class="driver-card__badge"
+        :class="{ 'driver-card__badge--leader': driver.position === 1 }"
+      >
+        P{{ driver.position }} &nbsp; {{ driver.points }} PT
+      </span>
+      <span class="driver-card__number">{{ driver.permanentNumber }}</span>
+      <img
+        v-if="driver.headshotUrl"
+        :src="driver.headshotUrl"
+        :alt="`${driver.givenName} ${driver.familyName}`"
+        class="driver-card__photo"
+        loading="lazy"
+      />
+      <div v-else class="driver-card__fallback">{{ driver.code }}</div>
+    </div>
+
+    <div class="driver-card__body" :style="{ borderTopColor: teamMeta.color }">
+      <div class="driver-card__info">
+        <span class="driver-card__given">{{ driver.givenName }}</span>
+        <strong class="driver-card__family">{{ driver.familyName }}</strong>
+        <span class="driver-card__team" :style="{ color: teamMeta.color }">
+          {{ driver.teamName }}
+        </span>
+      </div>
+      <NationalityFlag :code="driver.countryCode" :size="24" />
+    </div>
+  </RouterLink>
+</template>
+
+<style scoped>
+.driver-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.driver-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.driver-card--leader {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.driver-card__visual {
+  position: relative;
+  height: 190px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 0.75rem;
+  overflow: hidden;
+}
+
+.driver-card--podium .driver-card__visual {
+  height: 215px;
+}
+
+.driver-card--podium-leader .driver-card__visual {
+  height: 255px;
+}
+
+.driver-card__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(5, 5, 5, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  z-index: 3;
+}
+
+.driver-card__badge--leader {
+  background: #050505;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.driver-card__number {
+  position: absolute;
+  left: 14px;
+  bottom: 8px;
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.16);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.driver-card__photo {
+  height: 92%;
+  max-width: 78%;
+  object-fit: contain;
+  object-position: bottom right;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+
+.driver-card__fallback {
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.3);
+  padding: 1rem;
+  z-index: 2;
+}
+
+.driver-card__body {
+  padding: 0.85rem 1rem;
+  border-top: 3px solid var(--color-accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.driver-card__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.driver-card__given {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.driver-card__family {
+  font-size: 1.15rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.driver-card__team {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .driver-card__visual,
+  .driver-card--podium .driver-card__visual {
+    height: 128px;
+  }
+  .driver-card--podium-leader .driver-card__visual {
+    height: 155px;
+  }
+  .driver-card__badge {
+    top: 8px;
+    left: 8px;
+    font-size: 0.64rem;
+    padding: 2px 6px;
+  }
+  .driver-card__number {
+    font-size: 1.8rem;
+  }
+  .driver-card__body {
+    padding: 0.65rem 0.75rem;
+  }
+  .driver-card__family {
+    font-size: 0.92rem;
+  }
+  .driver-card__team {
+    font-size: 0.64rem;
+  }
+}
+</style>

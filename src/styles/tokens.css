@@ -1,0 +1,19 @@
+:root {
+  --color-bg: #050505;
+  --color-bg-panel: #0b0d11;
+  --color-bg-panel-header: #0f1218;
+  --color-bg-footer: #080808;
+  --color-ink: #ffffff;
+  --color-ink-inverse: #050505;
+  --color-ink-muted: rgba(255, 255, 255, 0.62);
+  --color-border: rgba(255, 255, 255, 0.11);
+  --color-border-subtle: rgba(255, 255, 255, 0.07);
+  --color-accent: #27f4d2;
+  --color-live: #e10600;
+  --color-flag-green: #00d26a;
+  --color-flag-yellow: #facc15;
+  --color-fastest: #c084fc;
+  --font-display: 'Titillium Web', system-ui, -apple-system, sans-serif;
+  --font-brush: 'Caveat', cursive;
+  --container-max: 1380px;
+}
