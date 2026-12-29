@@ -251,7 +251,9 @@ watch(
   z-index: 2;
   display: flex;
   justify-content: flex-end;
-  align-items: flex-end;
+  align-items: flex-start;
+  height: 350px;
+  overflow: hidden;
 }
 
 .hero__big-num {
@@ -267,10 +269,11 @@ watch(
 }
 
 .hero__portrait {
-  height: 340px;
-  max-width: 100%;
+  height: 680px;
+  width: auto;
   object-fit: contain;
-  object-position: bottom right;
+  object-position: top center;
+  margin-top: 10px;
   position: relative;
   z-index: 2;
 }

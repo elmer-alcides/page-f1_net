@@ -6,6 +6,7 @@ import {
   fetchDriverStandings,
 } from '@/services/jolpica.service';
 import { fetchOpenF1Headshots } from '@/services/openf1.service';
+import { getDriverPortraitUrl } from '@/services/f1-registry';
 import { useSeasonTheme } from './useSeasonTheme';
 
 const season = ref('2026');
@@ -32,10 +33,14 @@ export function useChampionship() {
       ]);
 
       season.value = fetchedSeason;
-      const enrichedDrivers = standings.map((d) => ({
-        ...d,
-        headshotUrl: headshots.get(d.code.toUpperCase()) ?? headshots.get(d.permanentNumber) ?? null,
-      }));
+      const enrichedDrivers = standings.map((d) => {
+        const openF1Url =
+          headshots.get(d.code.toUpperCase()) ?? headshots.get(d.permanentNumber) ?? null;
+        return {
+          ...d,
+          headshotUrl: getDriverPortraitUrl(d.code, openF1Url),
+        };
+      });
 
       drivers.value = enrichedDrivers;
       calendar.value = races;

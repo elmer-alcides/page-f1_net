@@ -26,13 +26,25 @@ const gradientStyle = computed(() => ({
   >
     <div class="driver-card__visual" :style="gradientStyle">
       <div class="speed-streaks"></div>
+
       <span
         class="driver-card__badge"
         :class="{ 'driver-card__badge--leader': driver.position === 1 }"
       >
         P{{ driver.position }} &nbsp; {{ driver.points }} PT
       </span>
+
       <span class="driver-card__number">{{ driver.permanentNumber }}</span>
+
+      <!-- Official 2026 car tucked on bottom-left behind the driver portrait -->
+      <img
+        v-if="variant === 'grid'"
+        :src="teamMeta.carUrl"
+        :alt="`Monoplaza 2026 ${driver.teamName}`"
+        class="driver-card__car"
+        loading="lazy"
+      />
+
       <img
         v-if="driver.headshotUrl"
         :src="driver.headshotUrl"
@@ -46,7 +58,9 @@ const gradientStyle = computed(() => ({
     <div class="driver-card__body" :style="{ borderTopColor: teamMeta.color }">
       <div class="driver-card__info">
         <span class="driver-card__given">{{ driver.givenName }}</span>
-        <strong class="driver-card__family">{{ driver.familyName }}</strong>
+        <strong class="driver-card__family" :style="variant === 'grid' ? undefined : undefined">
+          {{ driver.familyName }}
+        </strong>
         <span class="driver-card__team" :style="{ color: teamMeta.color }">
           {{ driver.teamName }}
         </span>
@@ -79,11 +93,11 @@ const gradientStyle = computed(() => ({
 
 .driver-card__visual {
   position: relative;
-  height: 190px;
+  height: 196px;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  padding: 0 0.75rem;
+  padding: 0 0.5rem;
   overflow: hidden;
 }
 
@@ -99,15 +113,15 @@ const gradientStyle = computed(() => ({
   position: absolute;
   top: 12px;
   left: 12px;
-  background: rgba(5, 5, 5, 0.8);
+  background: rgba(5, 5, 5, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 900;
   letter-spacing: 0.6px;
   padding: 3px 9px;
   border-radius: 4px;
-  z-index: 3;
+  z-index: 4;
 }
 
 .driver-card__badge--leader {
@@ -119,8 +133,8 @@ const gradientStyle = computed(() => ({
 .driver-card__number {
   position: absolute;
   left: 14px;
-  bottom: 8px;
-  font-size: 2.6rem;
+  top: 46px;
+  font-size: 2.8rem;
   font-weight: 900;
   line-height: 1;
   color: rgba(255, 255, 255, 0.16);
@@ -128,14 +142,37 @@ const gradientStyle = computed(() => ({
   pointer-events: none;
 }
 
-.driver-card__photo {
-  height: 92%;
-  max-width: 78%;
+.driver-card__car {
+  position: absolute;
+  left: -14px;
+  bottom: 4px;
+  width: 68%;
+  max-width: 215px;
   object-fit: contain;
-  object-position: bottom right;
-  position: relative;
   z-index: 2;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+
+.driver-card__photo {
+  position: absolute;
+  right: 4px;
+  top: 8px;
+  width: 58%;
+  height: 230%;
+  object-fit: contain;
+  object-position: top center;
+  z-index: 3;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+.driver-card--podium .driver-card__photo,
+.driver-card--podium-leader .driver-card__photo {
+  width: 66%;
+  height: 215%;
+  right: 8px;
+  top: 10px;
 }
 
 .driver-card__fallback {
@@ -143,7 +180,7 @@ const gradientStyle = computed(() => ({
   font-weight: 900;
   color: rgba(255, 255, 255, 0.3);
   padding: 1rem;
-  z-index: 2;
+  z-index: 3;
 }
 
 .driver-card__body {
@@ -190,10 +227,10 @@ const gradientStyle = computed(() => ({
 @media (max-width: 640px) {
   .driver-card__visual,
   .driver-card--podium .driver-card__visual {
-    height: 128px;
+    height: 132px;
   }
   .driver-card--podium-leader .driver-card__visual {
-    height: 155px;
+    height: 158px;
   }
   .driver-card__badge {
     top: 8px;
@@ -202,7 +239,12 @@ const gradientStyle = computed(() => ({
     padding: 2px 6px;
   }
   .driver-card__number {
-    font-size: 1.8rem;
+    top: 34px;
+    font-size: 1.9rem;
+  }
+  .driver-card__car {
+    width: 62%;
+    left: -10px;
   }
   .driver-card__body {
     padding: 0.65rem 0.75rem;

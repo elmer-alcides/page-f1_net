@@ -5,9 +5,11 @@ import DriverCard from '@/components/drivers/DriverCard.vue';
 import TeamEmblem from '@/components/ui/TeamEmblem.vue';
 import EmptySeasonState from '@/components/ui/EmptySeasonState.vue';
 
-const { season, drivers, loading, error } = useChampionship();
+const { season, drivers, constructors, nextRace, calendar, completedRacesCount, loading, error } =
+  useChampionship();
 
-const top3 = computed(() => drivers.value.slice(0, 3));
+const top3Drivers = computed(() => drivers.value.slice(0, 3));
+const top3Constructors = computed(() => constructors.value.slice(0, 3));
 const leftStandings = computed(() => drivers.value.slice(0, 11));
 const rightStandings = computed(() => drivers.value.slice(11, 22));
 </script>
@@ -22,42 +24,107 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
       :description="error"
     />
     <template v-else-if="drivers.length > 0">
+      <!-- TOP BENTO HERO (F1.Net identidad original evolucionada) -->
+      <section class="bento-hero">
+        <RouterLink to="/calendario" class="bento-card bento-card--next">
+          <span class="bento-watermark" aria-hidden="true">F1.NET</span>
+          <div class="bento-next-content">
+            <span class="bento-kicker">NEXT ROUND</span>
+            <h1 class="bento-gp-title">
+              {{ nextRace?.raceName ?? 'FORMULA 1 GRAND PRIX' }}
+            </h1>
+            <span v-if="nextRace" class="bento-gp-sub">
+              {{ nextRace.circuitName }} — {{ nextRace.locality }}
+            </span>
+          </div>
+        </RouterLink>
+
+        <div class="bento-right">
+          <div class="bento-right-top">
+            <article class="bento-card">
+              <span class="bento-kicker">TOP 3 COMPETIDORES</span>
+              <div class="bento-list">
+                <RouterLink
+                  v-for="d in top3Drivers"
+                  :key="d.driverId"
+                  :to="`/pilotos/${d.driverId}`"
+                  class="bento-row"
+                >
+                  <span class="bento-pos">{{ d.position }}</span>
+                  <div class="bento-row-main">
+                    <strong>{{ d.familyName.toUpperCase() }}</strong>
+                    <span class="bento-row-sub">{{ d.teamName.toUpperCase() }}</span>
+                  </div>
+                  <span class="bento-pts">{{ d.points }} PT</span>
+                </RouterLink>
+              </div>
+            </article>
+
+            <article class="bento-card">
+              <span class="bento-kicker">TOP 3 MARCAS</span>
+              <div class="bento-list">
+                <RouterLink
+                  v-for="c in top3Constructors"
+                  :key="c.constructorId"
+                  to="/constructores"
+                  class="bento-row"
+                >
+                  <span class="bento-pos">{{ c.position }}</span>
+                  <strong class="bento-team-name" :style="{ color: c.meta.color }">
+                    {{ c.name.toUpperCase() }}
+                  </strong>
+                  <span class="bento-pts">{{ c.points }} PT</span>
+                </RouterLink>
+              </div>
+            </article>
+          </div>
+
+          <article class="bento-card bento-card--counter">
+            <span class="bento-kicker">COMPETENCIAS DE TEMPORADA</span>
+            <strong class="bento-counter-val">
+              {{ completedRacesCount }} / {{ calendar.length }}
+            </strong>
+          </article>
+        </div>
+      </section>
+
+      <!-- PODIO DEL CAMPEONATO -->
       <section class="section-block">
         <div class="section-head">
           <div>
-            <span class="section-kicker">CAMPEONATO MUNDIAL {{ season }}</span>
-            <h1 class="section-title">LÍDERES DE TEMPORADA</h1>
+            <span class="section-kicker">PODIO DEL CAMPEONATO</span>
+            <h2 class="section-title">LÍDERES DE TEMPORADA</h2>
           </div>
           <RouterLink to="/pilotos" class="section-link">VER TODOS LOS PILOTOS →</RouterLink>
         </div>
 
-        <!-- Desktop/Laptop stepped podium (P2, P1, P3); Mobile stacks P1 full-width + P2/P3 side-by-side -->
         <div class="podium-grid">
           <DriverCard
-            v-if="top3[0]"
-            :driver="top3[0]"
+            v-if="top3Drivers[0]"
+            :driver="top3Drivers[0]"
             variant="podium-leader"
             class="podium-slot podium-slot--p1"
           />
           <DriverCard
-            v-if="top3[1]"
-            :driver="top3[1]"
+            v-if="top3Drivers[1]"
+            :driver="top3Drivers[1]"
             variant="podium"
             class="podium-slot podium-slot--p2"
           />
           <DriverCard
-            v-if="top3[2]"
-            :driver="top3[2]"
+            v-if="top3Drivers[2]"
+            :driver="top3Drivers[2]"
             variant="podium"
             class="podium-slot podium-slot--p3"
           />
         </div>
       </section>
 
+      <!-- CLASIFICACIÓN GENERAL -->
       <section class="section-block">
         <div class="section-head">
           <div>
-            <span class="section-kicker">TEMPORADA {{ season }}</span>
+            <span class="section-kicker">CAMPEONATO DE PILOTOS {{ season }}</span>
             <h2 class="section-title">CLASIFICACIÓN GENERAL</h2>
           </div>
           <span class="section-count">{{ drivers.length }} PILOTOS</span>
@@ -113,7 +180,164 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
 
 <style scoped>
 .resumen {
-  padding-block: 2rem 3rem;
+  padding-block: 1.75rem 3rem;
+}
+
+.bento-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 1.15rem;
+  margin-bottom: 2.75rem;
+}
+
+.bento-card {
+  position: relative;
+  background: #080a0d;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 42%, transparent);
+  border-radius: 6px;
+  padding: 1.25rem 1.4rem;
+  overflow: hidden;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.bento-card--next {
+  justify-content: flex-end;
+  min-height: 295px;
+  transition: border-color 0.2s ease;
+}
+
+.bento-card--next:hover {
+  border-color: var(--color-accent);
+}
+
+.bento-watermark {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  font-size: clamp(4.2rem, 8vw, 7.2rem);
+  font-weight: 900;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.045);
+  letter-spacing: 2px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bento-next-content {
+  position: relative;
+  z-index: 2;
+}
+
+.bento-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--color-accent);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  margin-bottom: 0.65rem;
+}
+
+.bento-gp-title {
+  font-size: clamp(1.85rem, 3.2vw, 2.85rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.98;
+  letter-spacing: 0.5px;
+}
+
+.bento-gp-sub {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--color-ink-muted);
+  font-weight: 600;
+}
+
+.bento-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.bento-right-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.15rem;
+  flex: 1;
+}
+
+.bento-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.bento-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+}
+
+.bento-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.bento-pos {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.55);
+  width: 16px;
+}
+
+.bento-row-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.bento-row-main strong {
+  font-size: 0.96rem;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.bento-row-sub {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.6px;
+}
+
+.bento-team-name {
+  flex: 1;
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+.bento-pts {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.bento-card--counter {
+  justify-content: center;
+}
+
+.bento-counter-val {
+  font-size: 1.75rem;
+  font-weight: 900;
+  letter-spacing: 1px;
 }
 
 .section-block {
@@ -233,7 +457,13 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
   font-weight: 900;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
+  .bento-hero {
+    grid-template-columns: 1fr;
+  }
+  .bento-card--next {
+    min-height: 210px;
+  }
   .standings-grid {
     grid-template-columns: 1fr;
   }
@@ -242,6 +472,9 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
 @media (max-width: 640px) {
   .resumen {
     padding-block: 1.25rem 2rem;
+  }
+  .bento-right-top {
+    grid-template-columns: 1fr;
   }
   .section-link {
     display: none;

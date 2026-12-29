@@ -256,3 +256,20 @@ export function getCircuitTrackAsset(circuitId: string, country: string): { url:
     invert: Boolean(mapped?.invert),
   };
 }
+
+const LOCAL_2026_DRIVERS = new Set([
+  'ANT', 'RUS', 'VER', 'HAD', 'NOR', 'PIA', 'HAM', 'LEC',
+  'LAW', 'LIN', 'GAS', 'COL', 'BEA', 'OCO', 'BOR', 'HUL',
+  'SAI', 'ALB', 'ALO', 'STR', 'BOT', 'PER',
+]);
+
+export function getDriverPortraitUrl(code: string, openF1Fallback: string | null): string | null {
+  const upper = code.toUpperCase();
+  if (LOCAL_2026_DRIVERS.has(upper)) {
+    return `/assets/drivers/${upper.toLowerCase()}.webp`;
+  }
+  if (openF1Fallback) {
+    return openF1Fallback.replace('1col/image.png', '4col/image.png');
+  }
+  return null;
+}
