@@ -55,6 +55,8 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
             :alt="nextRace.circuitName"
             class="bento-circuit-img"
             :class="{ 'bento-circuit-img--invert': nextRace.invertCircuit }"
+            fetchpriority="high"
+            decoding="async"
           />
           <div class="bento-next-content">
             <span class="bento-kicker">
@@ -80,6 +82,8 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
                   :key="d.driverId"
                   :to="{ path: `/pilotos/${d.driverId}`, query: { from: 'resumen' } }"
                   class="bento-row"
+                  @pointerdown="activeTransitionDriverId = null"
+                  @click="activeTransitionDriverId = null"
                 >
                   <span class="bento-pos">{{ d.position }}</span>
                   <div class="bento-row-main">
@@ -143,6 +147,7 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
               background: `linear-gradient(105deg, ${TEAM_REGISTRY[d.teamSlug].gradientStart} 0%, ${TEAM_REGISTRY[d.teamSlug].gradientEnd} 100%)`,
               viewTransitionName: activeTransitionDriverId === d.driverId ? 'f1-driver-hero' : undefined,
             }"
+            @pointerdown="activeTransitionDriverId = d.driverId"
             @click="activeTransitionDriverId = d.driverId"
           >
             <div class="speed-streaks"></div>
@@ -162,12 +167,22 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
                 <span>PTS</span>
               </div>
             </div>
-            <img
+            <div
               v-if="d.headshotUrl"
-              :src="d.headshotUrl"
-              :alt="`${d.givenName} ${d.familyName}`"
-              class="podium-card__photo"
-            />
+              class="podium-card__portrait-slot"
+              :style="{
+                viewTransitionName:
+                  activeTransitionDriverId === d.driverId ? 'f1-driver-portrait' : undefined,
+              }"
+            >
+              <img
+                :src="d.headshotUrl"
+                :alt="`${d.givenName} ${d.familyName}`"
+                class="podium-card__photo"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </div>
           </RouterLink>
         </div>
       </section>
@@ -189,6 +204,8 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
               :key="driver.driverId"
               :to="{ path: `/pilotos/${driver.driverId}`, query: { from: 'resumen' } }"
               class="standings-row"
+              @pointerdown="activeTransitionDriverId = null"
+              @click="activeTransitionDriverId = null"
             >
               <span class="st-pos" :class="{ 'st-pos--leader': driver.position === 1 }">
                 {{ String(driver.position).padStart(2, '0') }}
@@ -211,6 +228,8 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
               :key="driver.driverId"
               :to="{ path: `/pilotos/${driver.driverId}`, query: { from: 'resumen' } }"
               class="standings-row"
+              @pointerdown="activeTransitionDriverId = null"
+              @click="activeTransitionDriverId = null"
             >
               <span class="st-pos">{{ String(driver.position).padStart(2, '0') }}</span>
               <span class="st-name">
@@ -542,15 +561,25 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
   color: rgba(255, 255, 255, 0.75);
 }
 
-.podium-card__photo {
+.podium-card__portrait-slot {
   position: absolute;
   right: 4px;
   top: 10px;
+  bottom: 0;
   width: 56%;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.podium-card__photo {
+  width: 100%;
   height: 230%;
   object-fit: contain;
   object-position: top center;
-  z-index: 2;
   pointer-events: none;
 }
 

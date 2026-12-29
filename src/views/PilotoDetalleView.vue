@@ -106,6 +106,8 @@ watch(
             :src="teamMeta.carUrl"
             :alt="`Monoplaza 2026 ${driver.teamName}`"
             class="hero__car"
+            fetchpriority="high"
+            decoding="async"
           />
         </div>
 
@@ -120,6 +122,8 @@ watch(
               :src="driver.headshotUrl"
               :alt="`${driver.givenName} ${driver.familyName}`"
               class="hero__portrait"
+              fetchpriority="high"
+              decoding="async"
             />
           </div>
         </div>

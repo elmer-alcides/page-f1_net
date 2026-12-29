@@ -1,6 +1,17 @@
 import { ref } from 'vue';
 
-const leaderAccent = ref('#27F4D2');
+const ACCENT_STORAGE_KEY = 'f1net:accent';
+
+function readSavedAccent(): string {
+  if (typeof localStorage === 'undefined') return '#27F4D2';
+  try {
+    return localStorage.getItem(ACCENT_STORAGE_KEY) || '#27F4D2';
+  } catch {
+    return '#27F4D2';
+  }
+}
+
+const leaderAccent = ref(readSavedAccent());
 const isNeutralBroadcast = ref(false);
 
 function applyThemeToRoot() {
@@ -12,8 +23,15 @@ function applyThemeToRoot() {
 
 export function useSeasonTheme() {
   function setLeaderAccent(color: string) {
-    leaderAccent.value = color || '#e0ff00';
+    leaderAccent.value = color || '#27F4D2';
     applyThemeToRoot();
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(ACCENT_STORAGE_KEY, leaderAccent.value);
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
   }
 
   function setNeutralMode(neutral: boolean) {

@@ -9,8 +9,9 @@ const props = withDefaults(
   defineProps<{
     driver: DriverStanding;
     variant?: 'grid' | 'podium' | 'podium-leader';
+    eager?: boolean;
   }>(),
-  { variant: 'grid' },
+  { variant: 'grid', eager: false },
 );
 
 const teamMeta = computed(() => TEAM_REGISTRY[props.driver.teamSlug]);
@@ -52,7 +53,9 @@ const gradientStyle = computed(() => ({
         :src="teamMeta.carUrl"
         :alt="`Monoplaza 2026 ${driver.teamName}`"
         class="driver-card__car"
-        loading="lazy"
+        :loading="eager ? 'eager' : 'lazy'"
+        :fetchpriority="eager ? 'high' : 'auto'"
+        decoding="async"
       />
 
       <div
@@ -67,7 +70,9 @@ const gradientStyle = computed(() => ({
           :src="driver.headshotUrl"
           :alt="`${driver.givenName} ${driver.familyName}`"
           class="driver-card__photo"
-          loading="lazy"
+          :loading="eager ? 'eager' : 'lazy'"
+          :fetchpriority="eager ? 'high' : 'auto'"
+          decoding="async"
         />
       </div>
       <div v-else class="driver-card__fallback">{{ driver.code }}</div>
