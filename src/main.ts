@@ -2,7 +2,6 @@ import { createApp } from 'vue';
 import '@fontsource/titillium-web/400.css';
 import '@fontsource/titillium-web/600.css';
 import '@fontsource/titillium-web/700.css';
-import '@fontsource/titillium-web/700-italic.css';
 import '@fontsource/titillium-web/900.css';
 import '@fontsource/caveat/700.css';
 import App from './App.vue';

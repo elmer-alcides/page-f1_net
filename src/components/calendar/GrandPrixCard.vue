@@ -64,7 +64,9 @@ const formattedDate = computed(() => {
           'gp-card__track--invert': race.invertCircuit,
           'gp-card__track--upcoming': race.status === 'upcoming',
         }"
-        loading="lazy"
+        width="121"
+        height="85"
+        decoding="async"
       />
     </div>
 

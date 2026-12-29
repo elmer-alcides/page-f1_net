@@ -13,7 +13,9 @@ import {
 } from './f1-registry';
 
 const JOLPICA_BASE = 'https://api.jolpi.ca/ergast/f1/current';
-const CACHE_TTL_MS = 5 * 60 * 1000;
+const STANDINGS_TTL_MS = 20 * 60 * 1000; // 20 min for driver/constructor standings
+const SCHEDULE_TTL_MS = 12 * 60 * 60 * 1000; // 12 h for calendar and past race results
+const CACHE_PREFIX = 'f1net:v2:';
 
 interface CacheEntry<T> {
   timestamp: number;
@@ -21,44 +23,67 @@ interface CacheEntry<T> {
 }
 
 const memoryCache = new Map<string, CacheEntry<unknown>>();
+const inFlightRevalidations = new Set<string>();
 
-async function cachedFetchJson<T>(url: string): Promise<T> {
-  const now = Date.now();
-  const memHit = memoryCache.get(url) as CacheEntry<T> | undefined;
-  if (memHit && now - memHit.timestamp < CACHE_TTL_MS) {
-    return memHit.data;
-  }
-
-  if (typeof sessionStorage !== 'undefined') {
-    const raw = sessionStorage.getItem(`f1net:${url}`);
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw) as CacheEntry<T>;
-        if (now - parsed.timestamp < CACHE_TTL_MS) {
-          memoryCache.set(url, parsed);
-          return parsed.data;
-        }
-      } catch {
-        // Ignore corrupted sessionStorage cache
-      }
+function readStorageCache<T>(key: string): CacheEntry<T> | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CacheEntry<T>;
+    if (typeof parsed?.timestamp === 'number' && parsed.data !== undefined) {
+      return parsed;
     }
+  } catch {
+    // Ignore corrupted localStorage cache
   }
+  return null;
+}
 
+function writeStorageCache<T>(key: string, entry: CacheEntry<T>): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(key, JSON.stringify(entry));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+async function fetchAndStore<T>(url: string, storageKey: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`Jolpica API error ${res.status} for ${url}`);
   }
   const data = (await res.json()) as T;
-  const entry: CacheEntry<T> = { timestamp: now, data };
+  const entry: CacheEntry<T> = { timestamp: Date.now(), data };
   memoryCache.set(url, entry);
-  if (typeof sessionStorage !== 'undefined') {
-    try {
-      sessionStorage.setItem(`f1net:${url}`, JSON.stringify(entry));
-    } catch {
-      // Ignore quota errors
-    }
-  }
+  writeStorageCache(storageKey, entry);
   return data;
+}
+
+async function cachedFetchJson<T>(url: string, ttlMs = STANDINGS_TTL_MS): Promise<T> {
+  const now = Date.now();
+  const storageKey = `${CACHE_PREFIX}${url}`;
+  const cached =
+    (memoryCache.get(url) as CacheEntry<T> | undefined) ?? readStorageCache<T>(storageKey);
+
+  if (cached) {
+    memoryCache.set(url, cached);
+    const isFresh = now - cached.timestamp < ttlMs;
+    if (isFresh) {
+      return cached.data;
+    }
+    // Stale-While-Revalidate: return cached data immediately and refresh in background
+    if (!inFlightRevalidations.has(url)) {
+      inFlightRevalidations.add(url);
+      void fetchAndStore<T>(url, storageKey)
+        .catch(() => {})
+        .finally(() => inFlightRevalidations.delete(url));
+    }
+    return cached.data;
+  }
+
+  return fetchAndStore<T>(url, storageKey);
 }
 
 interface JolpicaDriverStandingRaw {
@@ -179,10 +204,14 @@ export async function fetchConstructorStandings(drivers: DriverStanding[]): Prom
 
 export async function fetchCalendarRaces(): Promise<CalendarRace[]> {
   const [calendarRes, winnersRes] = await Promise.all([
-    cachedFetchJson<{ MRData: { RaceTable: { Races: JolpicaRaceRaw[] } } }>(`${JOLPICA_BASE}.json`),
-    cachedFetchJson<{ MRData: { RaceTable: { Races: JolpicaRaceRaw[] } } }>(`${JOLPICA_BASE}/results/1.json`).catch(
-      () => ({ MRData: { RaceTable: { Races: [] } } }),
+    cachedFetchJson<{ MRData: { RaceTable: { Races: JolpicaRaceRaw[] } } }>(
+      `${JOLPICA_BASE}.json`,
+      SCHEDULE_TTL_MS,
     ),
+    cachedFetchJson<{ MRData: { RaceTable: { Races: JolpicaRaceRaw[] } } }>(
+      `${JOLPICA_BASE}/results/1.json`,
+      STANDINGS_TTL_MS,
+    ).catch(() => ({ MRData: { RaceTable: { Races: [] } } })),
   ]);
 
   const winnersByRound = new Map<number, CalendarRace['winner']>();
@@ -238,6 +267,7 @@ export async function fetchCalendarRaces(): Promise<CalendarRace[]> {
 export async function fetchDriverSeasonResults(driverId: string): Promise<DriverRaceResult[]> {
   const json = await cachedFetchJson<{ MRData: { RaceTable: { Races: JolpicaRaceRaw[] } } }>(
     `${JOLPICA_BASE}/drivers/${encodeURIComponent(driverId)}/results.json`,
+    SCHEDULE_TTL_MS,
   );
 
   return json.MRData.RaceTable.Races.map((race) => {
