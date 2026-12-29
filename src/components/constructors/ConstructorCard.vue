@@ -8,6 +8,9 @@ const props = defineProps<{
   constructorItem: ConstructorStanding;
 }>();
 
+const primaryDrivers = computed(() => props.constructorItem.drivers.slice(0, 2));
+const reserveDrivers = computed(() => props.constructorItem.drivers.slice(2));
+
 const gradientStyle = computed(() => ({
   background: `linear-gradient(105deg, ${props.constructorItem.meta.gradientStart} 0%, ${props.constructorItem.meta.gradientEnd} 100%)`,
 }));
@@ -58,9 +61,9 @@ const gradientStyle = computed(() => ({
       :style="{ borderTopColor: constructorItem.meta.color }"
     >
       <RouterLink
-        v-for="driver in constructorItem.drivers"
+        v-for="driver in primaryDrivers"
         :key="driver.driverId"
-        :to="`/pilotos/${driver.driverId}`"
+        :to="{ path: `/pilotos/${driver.driverId}`, query: { from: 'constructores' } }"
         class="constructor-card__driver-link"
       >
         <span>
@@ -72,6 +75,21 @@ const gradientStyle = computed(() => ({
         </span>
         <span class="driver-pts">{{ driver.points }} PT</span>
       </RouterLink>
+    </div>
+
+    <div v-if="reserveDrivers.length > 0" class="constructor-card__reserves">
+      <span class="reserves-label">SUPLENTES</span>
+      <div class="reserves-list">
+        <RouterLink
+          v-for="driver in reserveDrivers"
+          :key="driver.driverId"
+          :to="{ path: `/pilotos/${driver.driverId}`, query: { from: 'constructores' } }"
+          class="reserve-chip"
+        >
+          <span>#{{ driver.permanentNumber }} {{ driver.familyName.toUpperCase() }}</span>
+          <strong :style="{ color: constructorItem.meta.color }">{{ driver.points }} PT</strong>
+        </RouterLink>
+      </div>
     </div>
   </article>
 </template>
@@ -87,7 +105,7 @@ const gradientStyle = computed(() => ({
 }
 
 .constructor-card--leader {
-  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .constructor-card__stage {
@@ -210,6 +228,48 @@ const gradientStyle = computed(() => ({
 .driver-pts {
   color: rgba(255, 255, 255, 0.9);
   white-space: nowrap;
+}
+
+.constructor-card__reserves {
+  border-top: 1px solid var(--color-border-subtle);
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.reserves-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.9px;
+}
+
+.reserves-list {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.reserve-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.reserve-chip:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 @media (max-width: 640px) {

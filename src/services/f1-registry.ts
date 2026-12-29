@@ -212,6 +212,35 @@ const COUNTRY_TO_CODE: Record<string, string> = {
   'United Arab Emirates': 'AE',
 };
 
+const NATIONALITY_ES: Record<string, string> = {
+  Italian: 'Italia',
+  Dutch: 'Países Bajos',
+  British: 'Reino Unido',
+  Monegasque: 'Mónaco',
+  Australian: 'Australia',
+  French: 'Francia',
+  'New Zealander': 'Nueva Zelanda',
+  Argentine: 'Argentina',
+  Spanish: 'España',
+  German: 'Alemania',
+  Brazilian: 'Brasil',
+  Thai: 'Tailandia',
+  Finnish: 'Finlandia',
+  Canadian: 'Canadá',
+  Mexican: 'México',
+  Japanese: 'Japón',
+  American: 'Estados Unidos',
+  Austrian: 'Austria',
+  Swiss: 'Suiza',
+  Danish: 'Dinamarca',
+  Chinese: 'China',
+  Swedish: 'Suecia',
+};
+
+export function getCountryNameEs(nationality: string): string {
+  return NATIONALITY_ES[nationality] || nationality;
+}
+
 export function getCountryCodeFromNationality(nationality: string): string {
   return NATIONALITY_TO_CODE[nationality] || 'UN';
 }

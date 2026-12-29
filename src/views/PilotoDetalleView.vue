@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router';
 import { ChevronLeft } from '@lucide/vue';
 import type { DriverRaceResult } from '@/types/f1';
 import { useChampionship } from '@/composables/useChampionship';
-import { TEAM_REGISTRY } from '@/services/f1-registry';
+import { TEAM_REGISTRY, getCountryNameEs } from '@/services/f1-registry';
 import { fetchDriverSeasonResults } from '@/services/jolpica.service';
 import NationalityFlag from '@/components/ui/NationalityFlag.vue';
 import EmptySeasonState from '@/components/ui/EmptySeasonState.vue';
@@ -22,11 +22,17 @@ const driver = computed(() =>
 
 const teamMeta = computed(() => (driver.value ? TEAM_REGISTRY[driver.value.teamSlug] : null));
 
+const backTarget = computed(() => {
+  const from = String(route.query.from || '');
+  if (from === 'constructores') return { to: '/constructores', label: 'VOLVER A CONSTRUCTORES' };
+  if (from === 'resumen') return { to: '/', label: 'VOLVER A RESUMEN' };
+  return { to: '/pilotos', label: 'TODOS LOS PILOTOS' };
+});
+
 const heroStyle = computed(() => {
   if (!teamMeta.value) return {};
   return {
     background: `linear-gradient(105deg, ${teamMeta.value.gradientStart} 0%, ${teamMeta.value.gradientEnd} 100%)`,
-    borderColor: `${teamMeta.value.color}66`,
   };
 });
 
@@ -54,9 +60,9 @@ watch(
 
 <template>
   <div class="detail-page container">
-    <RouterLink to="/pilotos" class="back-link">
+    <RouterLink :to="backTarget.to" class="back-link">
       <ChevronLeft :size="16" />
-      <span>TODOS LOS PILOTOS</span>
+      <span>{{ backTarget.label }}</span>
     </RouterLink>
 
     <div v-if="!driver || !teamMeta" class="detail-skeleton">
@@ -82,7 +88,7 @@ watch(
 
           <div class="hero__meta">
             <NationalityFlag :code="driver.countryCode" :size="18" />
-            <span>{{ driver.nationality }}</span>
+            <span>{{ getCountryNameEs(driver.nationality) }}</span>
             <span>{{ driver.teamName }}</span>
             <strong>#{{ driver.permanentNumber }}</strong>
           </div>
@@ -113,14 +119,14 @@ watch(
 
       <!-- 4 KPIs -->
       <section class="kpi-grid">
-        <div class="kpi-card" :style="{ borderColor: `${teamMeta.color}66` }">
+        <div class="kpi-card">
           <span class="kpi-card__label">POSICIÓN ACTUAL</span>
           <div class="kpi-card__row">
             <strong class="kpi-card__val">{{ driver.position }}°</strong>
             <span v-if="driver.position === 1" class="kpi-card__unit">LÍDER</span>
           </div>
         </div>
-        <div class="kpi-card" :style="{ borderColor: `${teamMeta.color}66` }">
+        <div class="kpi-card">
           <span class="kpi-card__label">PUNTOS {{ season }}</span>
           <div class="kpi-card__row">
             <strong class="kpi-card__val" :style="{ color: teamMeta.color }">{{ driver.points }}</strong>
@@ -137,7 +143,8 @@ watch(
         <div class="kpi-card">
           <span class="kpi-card__label">CARRERAS DISPUTADAS</span>
           <div class="kpi-card__row">
-            <strong class="kpi-card__val">{{ results.length }}</strong>
+            <SkeletonBlock v-if="loadingResults" width="46px" height="28px" radius="4px" />
+            <strong v-else class="kpi-card__val">{{ results.length }}</strong>
             <span class="kpi-card__unit">DE {{ calendar.length || 23 }}</span>
           </div>
         </div>
@@ -158,7 +165,7 @@ watch(
               <dt>NACIONALIDAD</dt>
               <dd class="bio-flag">
                 <NationalityFlag :code="driver.countryCode" :size="16" />
-                <span>{{ driver.nationality }}</span>
+                <span>{{ getCountryNameEs(driver.nationality) }}</span>
               </dd>
             </div>
             <div class="bio-row">

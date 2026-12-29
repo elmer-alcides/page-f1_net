@@ -90,7 +90,7 @@ const gradientStyle = computed(() => ({
 }
 
 .driver-card--leader {
-  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .driver-card__visual {
@@ -165,7 +165,6 @@ const gradientStyle = computed(() => ({
   object-fit: contain;
   object-position: top center;
   z-index: 3;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
   pointer-events: none;
 }
 

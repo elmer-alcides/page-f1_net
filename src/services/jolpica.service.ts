@@ -172,7 +172,7 @@ export async function fetchConstructorStandings(drivers: DriverStanding[]): Prom
       countryCode: getCountryCodeFromNationality(item.Constructor.nationality),
       teamSlug: slug,
       meta,
-      drivers: drivers.filter((d) => d.teamSlug === slug).slice(0, 2),
+      drivers: drivers.filter((d) => d.teamSlug === slug),
     };
   });
 }

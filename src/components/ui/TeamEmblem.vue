@@ -34,10 +34,21 @@ const meta = computed(() => TEAM_REGISTRY[props.teamSlug]);
 .team-emblem--xs {
   width: 24px;
   height: 18px;
+  padding: 1px;
+}
+
+.team-emblem--xs.team-emblem--wide {
+  width: 34px;
+  height: 18px;
 }
 
 .team-emblem--sm {
   width: 28px;
+  height: 20px;
+}
+
+.team-emblem--sm.team-emblem--wide {
+  width: 38px;
   height: 20px;
 }
 

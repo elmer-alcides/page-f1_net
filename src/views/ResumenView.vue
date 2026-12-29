@@ -76,7 +76,7 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
                 <RouterLink
                   v-for="d in top3Drivers"
                   :key="d.driverId"
-                  :to="`/pilotos/${d.driverId}`"
+                  :to="{ path: `/pilotos/${d.driverId}`, query: { from: 'resumen' } }"
                   class="bento-row"
                 >
                   <span class="bento-pos">{{ d.position }}</span>
@@ -134,12 +134,11 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
           <RouterLink
             v-for="d in top3Drivers"
             :key="d.driverId"
-            :to="`/pilotos/${d.driverId}`"
+            :to="{ path: `/pilotos/${d.driverId}`, query: { from: 'resumen' } }"
             class="podium-card"
             :class="`podium-slot--p${d.position}`"
             :style="{
               background: `linear-gradient(105deg, ${TEAM_REGISTRY[d.teamSlug].gradientStart} 0%, ${TEAM_REGISTRY[d.teamSlug].gradientEnd} 100%)`,
-              borderColor: `${TEAM_REGISTRY[d.teamSlug].color}66`,
             }"
           >
             <div class="speed-streaks"></div>
@@ -184,7 +183,7 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
             <RouterLink
               v-for="driver in leftStandings"
               :key="driver.driverId"
-              :to="`/pilotos/${driver.driverId}`"
+              :to="{ path: `/pilotos/${driver.driverId}`, query: { from: 'resumen' } }"
               class="standings-row"
             >
               <span class="st-pos" :class="{ 'st-pos--leader': driver.position === 1 }">
@@ -206,7 +205,7 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
             <RouterLink
               v-for="driver in rightStandings"
               :key="driver.driverId"
-              :to="`/pilotos/${driver.driverId}`"
+              :to="{ path: `/pilotos/${driver.driverId}`, query: { from: 'resumen' } }"
               class="standings-row"
             >
               <span class="st-pos">{{ String(driver.position).padStart(2, '0') }}</span>
@@ -547,7 +546,6 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
   object-fit: contain;
   object-position: top center;
   z-index: 2;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
   pointer-events: none;
 }
 
