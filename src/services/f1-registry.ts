@@ -220,40 +220,24 @@ export function getCountryCodeFromCountry(country: string): string {
   return COUNTRY_TO_CODE[country] || 'UN';
 }
 
-const CIRCUIT_TRACK_MAP: Record<string, { slug: string; invert?: boolean }> = {
-  albert_park: { slug: 'Australia' },
-  shanghai: { slug: 'China' },
-  suzuka: { slug: 'Japan' },
-  bahrain: { slug: 'Bahrain' },
-  jeddah: { slug: 'Saudi%20Arabia' },
-  miami: { slug: 'Miami' },
-  villeneuve: { slug: 'Canada' },
-  monaco: { slug: 'Monaco', invert: true },
-  catalunya: { slug: 'Spain' },
-  red_bull_ring: { slug: 'Austria' },
-  silverstone: { slug: 'Great%20Britain' },
-  spa: { slug: 'Belgium' },
-  hungaroring: { slug: 'Hungary', invert: true },
-  zandvoort: { slug: 'Netherlands' },
-  monza: { slug: 'Italy' },
-  madring: { slug: 'Spain' },
-  baku: { slug: 'Azerbaijan' },
-  sepang: { slug: 'Malaysia' },
-  marina_bay: { slug: 'Singapore' },
-  americas: { slug: 'USA' },
-  rodriguez: { slug: 'Mexico' },
-  interlagos: { slug: 'Brazil' },
-  vegas: { slug: 'Las%20Vegas' },
-  losail: { slug: 'Qatar' },
-  yas_marina: { slug: 'Abu%20Dhabi' },
-};
+const LOCAL_2026_TRACKS = new Set([
+  'albert_park', 'shanghai', 'suzuka', 'miami', 'villeneuve', 'monaco',
+  'catalunya', 'red_bull_ring', 'silverstone', 'spa', 'hungaroring', 'zandvoort',
+  'monza', 'madring', 'baku', 'sepang', 'marina_bay', 'americas',
+  'rodriguez', 'interlagos', 'vegas', 'losail', 'yas_marina', 'bahrain', 'jeddah',
+]);
 
 export function getCircuitTrackAsset(circuitId: string, country: string): { url: string; invert: boolean } {
-  const mapped = CIRCUIT_TRACK_MAP[circuitId];
-  const slug = mapped?.slug || encodeURIComponent(country);
+  if (LOCAL_2026_TRACKS.has(circuitId)) {
+    return {
+      url: `/assets/tracks/${circuitId}.svg`,
+      invert: false,
+    };
+  }
+  const slug = encodeURIComponent(country.toLowerCase().replace(/\s+/g, ''));
   return {
-    url: `https://media.formula1.com/image/upload/c_fit,h_200/q_auto/v1740000000/content/dam/fom-website/2018-redesign-assets/Track%20icons%204x3/${slug}%20carbon.png`,
-    invert: Boolean(mapped?.invert),
+    url: `https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000000/common/f1/2026/track/2026track${slug}whiteoutline.svg`,
+    invert: false,
   };
 }
 

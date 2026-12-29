@@ -35,9 +35,18 @@ describe('f1-registry', () => {
     expect(getCountryCodeFromNationality('British')).toBe('GB');
   });
 
-  it('flags dark carbon circuits (Monaco and Hungary) for brightness inversion', () => {
-    expect(getCircuitTrackAsset('monaco', 'Monaco').invert).toBe(true);
-    expect(getCircuitTrackAsset('hungaroring', 'Hungary').invert).toBe(true);
-    expect(getCircuitTrackAsset('americas', 'USA').invert).toBe(false);
+  it('returns local 2026 pure white SVG track outlines with no inversion needed', () => {
+    expect(getCircuitTrackAsset('monaco', 'Monaco')).toEqual({
+      url: '/assets/tracks/monaco.svg',
+      invert: false,
+    });
+    expect(getCircuitTrackAsset('madring', 'Spain')).toEqual({
+      url: '/assets/tracks/madring.svg',
+      invert: false,
+    });
+    expect(getCircuitTrackAsset('americas', 'USA')).toEqual({
+      url: '/assets/tracks/americas.svg',
+      invert: false,
+    });
   });
 });
