@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useChampionship } from '@/composables/useChampionship';
 import DriverCard from '@/components/drivers/DriverCard.vue';
+import SkeletonBlock from '@/components/ui/SkeletonBlock.vue';
 
 const { season, drivers, loading } = useChampionship();
 </script>
@@ -15,7 +16,9 @@ const { season, drivers, loading } = useChampionship();
       <span class="page-count">{{ drivers.length }} PILOTOS</span>
     </div>
 
-    <div v-if="loading" class="loading-shell">Cargando pilotos...</div>
+    <div v-if="loading" class="drivers-grid">
+      <SkeletonBlock v-for="n in 8" :key="n" height="265px" radius="10px" />
+    </div>
     <div v-else class="drivers-grid">
       <DriverCard v-for="driver in drivers" :key="driver.driverId" :driver="driver" />
     </div>

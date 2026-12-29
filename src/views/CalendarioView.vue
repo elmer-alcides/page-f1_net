@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useChampionship } from '@/composables/useChampionship';
 import GrandPrixCard from '@/components/calendar/GrandPrixCard.vue';
+import SkeletonBlock from '@/components/ui/SkeletonBlock.vue';
 
 const { season, calendar, nextRace, completedRacesCount, loading } = useChampionship();
 </script>
@@ -15,7 +16,12 @@ const { season, calendar, nextRace, completedRacesCount, loading } = useChampion
       <span class="page-count">{{ completedRacesCount }} / {{ calendar.length }} RONDAS</span>
     </div>
 
-    <div v-if="loading" class="loading-shell">Cargando calendario...</div>
+    <template v-if="loading">
+      <SkeletonBlock height="180px" radius="12px" style="margin-bottom: 1.75rem" />
+      <div class="calendar-grid">
+        <SkeletonBlock v-for="n in 6" :key="n" height="285px" radius="10px" />
+      </div>
+    </template>
 
     <template v-else>
       <section v-if="nextRace" class="next-hero">

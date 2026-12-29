@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { Flag, Play } from '@lucide/vue';
 import { useChampionship } from '@/composables/useChampionship';
 import { useLiveRace } from '@/composables/useLiveRace';
 import LiveTrackMap from '@/components/live/LiveTrackMap.vue';
@@ -75,7 +76,8 @@ onUnmounted(() => {
             </span>
           </div>
           <button type="button" class="replay-btn" @click="replayActive = true">
-            VER REPLAY ÚLTIMA CARRERA
+            <Play :size="14" />
+            <span>VER REPLAY ÚLTIMA CARRERA</span>
           </button>
         </div>
       </div>
@@ -108,9 +110,7 @@ onUnmounted(() => {
                 'flag-badge--red': flagStatus === 'red',
               }"
             >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M5 3v18h2v-7h12l-2.5-4L19 6H7V3H5z" />
-              </svg>
+              <Flag :size="12" />
               <span>
                 {{
                   flagStatus === 'yellow'
@@ -350,6 +350,9 @@ onUnmounted(() => {
 }
 
 .replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   background: #ffffff;
   color: #050505;
   border: none;

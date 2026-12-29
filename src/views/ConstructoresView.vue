@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useChampionship } from '@/composables/useChampionship';
 import ConstructorCard from '@/components/constructors/ConstructorCard.vue';
+import SkeletonBlock from '@/components/ui/SkeletonBlock.vue';
 
 const { season, constructors, loading } = useChampionship();
 </script>
@@ -15,7 +16,9 @@ const { season, constructors, loading } = useChampionship();
       <span class="page-count">{{ constructors.length }} ESCUDERÍAS</span>
     </div>
 
-    <div v-if="loading" class="loading-shell">Cargando escuderías...</div>
+    <div v-if="loading" class="constructors-grid">
+      <SkeletonBlock v-for="n in 6" :key="n" height="265px" radius="10px" />
+    </div>
     <div v-else class="constructors-grid">
       <ConstructorCard
         v-for="item in constructors"

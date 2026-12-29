@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { ArrowRight } from '@lucide/vue';
 import { useChampionship } from '@/composables/useChampionship';
 import { TEAM_REGISTRY } from '@/services/f1-registry';
 import TeamEmblem from '@/components/ui/TeamEmblem.vue';
 import NationalityFlag from '@/components/ui/NationalityFlag.vue';
 import EmptySeasonState from '@/components/ui/EmptySeasonState.vue';
+import SkeletonBlock from '@/components/ui/SkeletonBlock.vue';
 
 const { season, drivers, constructors, nextRace, calendar, completedRacesCount, loading, error } =
   useChampionship();
@@ -17,7 +19,23 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
 
 <template>
   <div class="resumen container">
-    <div v-if="loading" class="loading-shell">Cargando campeonato {{ season }}...</div>
+    <div v-if="loading" class="skeleton-resumen">
+      <div class="bento-hero">
+        <SkeletonBlock height="295px" radius="6px" />
+        <div class="bento-right">
+          <div class="bento-right-top">
+            <SkeletonBlock height="180px" radius="6px" />
+            <SkeletonBlock height="180px" radius="6px" />
+          </div>
+          <SkeletonBlock height="96px" radius="6px" />
+        </div>
+      </div>
+      <div class="podium-grid">
+        <SkeletonBlock height="205px" radius="10px" />
+        <SkeletonBlock height="248px" radius="10px" />
+        <SkeletonBlock height="205px" radius="10px" />
+      </div>
+    </div>
     <EmptySeasonState
       v-else-if="error"
       badge="ERROR DE CONEXIÓN"
@@ -62,7 +80,7 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
             </article>
 
             <article class="bento-card">
-              <span class="bento-kicker">TOP 3 MARCAS</span>
+              <span class="bento-kicker">TOP 3 ESCUDERÍAS</span>
               <div class="bento-list">
                 <RouterLink
                   v-for="c in top3Constructors"
@@ -96,7 +114,10 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
             <span class="section-kicker">PODIO DEL CAMPEONATO</span>
             <h2 class="section-title">LÍDERES DE TEMPORADA</h2>
           </div>
-          <RouterLink to="/pilotos" class="section-link">VER TODOS LOS PILOTOS →</RouterLink>
+          <RouterLink to="/pilotos" class="section-link">
+            <span>VER TODOS LOS PILOTOS</span>
+            <ArrowRight :size="15" />
+          </RouterLink>
         </div>
 
         <div class="podium-grid">
@@ -371,6 +392,9 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
 }
 
 .section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--color-accent);
   text-decoration: none;
   font-size: 0.82rem;

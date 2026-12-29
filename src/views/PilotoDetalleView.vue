@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { ChevronLeft } from '@lucide/vue';
 import type { DriverRaceResult } from '@/types/f1';
 import { useChampionship } from '@/composables/useChampionship';
 import { TEAM_REGISTRY } from '@/services/f1-registry';
 import { fetchDriverSeasonResults } from '@/services/jolpica.service';
 import NationalityFlag from '@/components/ui/NationalityFlag.vue';
 import EmptySeasonState from '@/components/ui/EmptySeasonState.vue';
+import SkeletonBlock from '@/components/ui/SkeletonBlock.vue';
 
 const route = useRoute();
 const { season, drivers, calendar } = useChampionship();
@@ -52,9 +54,21 @@ watch(
 
 <template>
   <div class="detail-page container">
-    <RouterLink to="/pilotos" class="back-link">&lt; TODOS LOS PILOTOS</RouterLink>
+    <RouterLink to="/pilotos" class="back-link">
+      <ChevronLeft :size="16" />
+      <span>TODOS LOS PILOTOS</span>
+    </RouterLink>
 
-    <div v-if="!driver || !teamMeta" class="loading-shell">Cargando ficha del piloto...</div>
+    <div v-if="!driver || !teamMeta" class="detail-skeleton">
+      <SkeletonBlock height="360px" radius="12px" />
+      <div class="kpi-grid" style="margin-top: 1.25rem">
+        <SkeletonBlock v-for="n in 4" :key="n" height="92px" radius="6px" />
+      </div>
+      <div class="detail-columns">
+        <SkeletonBlock height="340px" radius="6px" />
+        <SkeletonBlock height="340px" radius="6px" />
+      </div>
+    </div>
 
     <template v-else>
       <!-- HERO (fiel a F1.Net — Detalle de Piloto en Doop) -->
@@ -174,7 +188,9 @@ watch(
             <span class="panel__sub">PUESTO Y PUNTOS POR GP</span>
           </div>
 
-          <div v-if="loadingResults" class="loading-shell">Cargando historial de carreras...</div>
+          <div v-if="loadingResults" class="results-skeleton">
+            <SkeletonBlock v-for="n in 7" :key="n" height="38px" radius="4px" />
+          </div>
 
           <div v-else-if="results.length === 0" class="results-empty-wrap">
             <EmptySeasonState
@@ -227,7 +243,9 @@ watch(
 }
 
 .back-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: rgba(255, 255, 255, 0.72);
   text-decoration: none;
   font-size: 0.78rem;
@@ -471,8 +489,19 @@ watch(
   gap: 7px;
 }
 
-.results-empty-wrap {
-  padding: 1.5rem;
+.results-empty-wrap,
+.results-skeleton {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.results-table {
+  max-height: 360px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
 }
 
 .res-row {
@@ -490,11 +519,14 @@ watch(
 }
 
 .res-row--head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   font-size: 0.68rem;
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.55);
   letter-spacing: 0.9px;
-  background: rgba(255, 255, 255, 0.02);
+  background: #0f1218;
 }
 
 .res-round {
