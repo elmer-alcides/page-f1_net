@@ -47,13 +47,23 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
       <section class="bento-hero">
         <RouterLink to="/calendario" class="bento-card bento-card--next">
           <span class="bento-watermark" aria-hidden="true">F1.NET</span>
+          <img
+            v-if="nextRace?.circuitImageUrl"
+            :src="nextRace.circuitImageUrl"
+            :alt="nextRace.circuitName"
+            class="bento-circuit-img"
+            :class="{ 'bento-circuit-img--invert': nextRace.invertCircuit }"
+          />
           <div class="bento-next-content">
-            <span class="bento-kicker">NEXT ROUND</span>
+            <span class="bento-kicker">
+              {{ nextRace?.status === 'completed' ? 'ÚLTIMA RONDA' : 'NEXT ROUND' }}
+              <template v-if="nextRace"> &nbsp; R{{ String(nextRace.round).padStart(2, '0') }}</template>
+            </span>
             <h1 class="bento-gp-title">
               {{ nextRace?.raceName ?? 'FORMULA 1 GRAND PRIX' }}
             </h1>
             <span v-if="nextRace" class="bento-gp-sub">
-              {{ nextRace.circuitName }} — {{ nextRace.locality }}
+              {{ nextRace.circuitName }} — {{ nextRace.locality }} &nbsp; {{ nextRace.date }}
             </span>
           </div>
         </RouterLink>
@@ -244,11 +254,34 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
 .bento-card--next {
   justify-content: flex-end;
   min-height: 295px;
+  background: radial-gradient(
+      circle at 82% 38%,
+      color-mix(in srgb, var(--color-accent) 18%, transparent) 0%,
+      transparent 60%
+    ),
+    #080a0d;
   transition: border-color 0.2s ease;
 }
 
 .bento-card--next:hover {
   border-color: var(--color-accent);
+}
+
+.bento-circuit-img {
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  height: 165px;
+  max-width: 48%;
+  object-fit: contain;
+  opacity: 0.9;
+  z-index: 1;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+}
+
+.bento-circuit-img--invert {
+  filter: invert(1) brightness(1.6) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
 }
 
 .bento-watermark {
