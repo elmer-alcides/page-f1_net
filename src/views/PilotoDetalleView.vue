@@ -417,9 +417,9 @@ watch(
 
 .detail-columns {
   display: grid;
-  grid-template-columns: 0.72fr 1.28fr;
+  grid-template-columns: 0.78fr 1.22fr;
   gap: 1.25rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .panel {
@@ -427,6 +427,8 @@ watch(
   border: 1px solid var(--color-border);
   border-radius: 6px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .panel__head {
@@ -455,16 +457,18 @@ watch(
 .bio-list {
   display: flex;
   flex-direction: column;
+  flex: 1;
 }
 
 .bio-row {
+  flex: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.85rem 1.25rem;
+  padding: 0.95rem 1.25rem;
   border-bottom: 1px solid var(--color-border-subtle);
   gap: 1rem;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
 }
 
 .bio-row:last-child {
