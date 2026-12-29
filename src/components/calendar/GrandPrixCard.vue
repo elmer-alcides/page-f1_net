@@ -104,6 +104,7 @@ const formattedDate = computed(() => {
 .gp-card {
   background: var(--color-bg-panel);
   border: 1px solid var(--color-border);
+  background-clip: padding-box;
   border-radius: 10px;
   overflow: hidden;
   display: flex;
@@ -111,7 +112,7 @@ const formattedDate = computed(() => {
 }
 
 .gp-card--next {
-  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  border-color: #2c3340;
 }
 
 .gp-card__stage {

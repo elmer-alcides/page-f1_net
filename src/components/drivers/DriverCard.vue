@@ -79,6 +79,7 @@ const gradientStyle = computed(() => ({
   text-decoration: none;
   background: var(--color-bg-panel);
   border: 1px solid var(--color-border);
+  background-clip: padding-box;
   border-radius: 10px;
   overflow: hidden;
   transition: transform 0.2s ease, border-color 0.2s ease;
@@ -86,11 +87,11 @@ const gradientStyle = computed(() => ({
 
 .driver-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: #323947;
 }
 
 .driver-card--leader {
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: #2b313d;
 }
 
 .driver-card__visual {

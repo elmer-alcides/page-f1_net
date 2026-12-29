@@ -98,6 +98,7 @@ const gradientStyle = computed(() => ({
 .constructor-card {
   background: var(--color-bg-panel);
   border: 1px solid var(--color-border);
+  background-clip: padding-box;
   border-radius: 10px;
   overflow: hidden;
   display: flex;
@@ -105,7 +106,7 @@ const gradientStyle = computed(() => ({
 }
 
 .constructor-card--leader {
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: #2b313d;
 }
 
 .constructor-card__stage {

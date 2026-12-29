@@ -268,7 +268,8 @@ watch(
 .hero {
   position: relative;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--color-border);
+  background-clip: padding-box;
   overflow: hidden;
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;

@@ -75,7 +75,8 @@ const { season, calendar, nextRace, completedRacesCount, loading } = useChampion
 
 .next-hero {
   background: linear-gradient(105deg, #072622 0%, #103a35 58%, #1c5e56 100%);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  border: 1px solid var(--color-border);
+  background-clip: padding-box;
   border-radius: 12px;
   padding: 1.5rem 1.85rem;
   display: grid;

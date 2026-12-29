@@ -241,7 +241,7 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
 .bento-card {
   position: relative;
   background: #080a0d;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 42%, transparent);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
   padding: 1.25rem 1.4rem;
   overflow: hidden;
@@ -452,7 +452,8 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
 .podium-card {
   position: relative;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--color-border);
+  background-clip: padding-box;
   overflow: hidden;
   min-height: 205px;
   padding: 1.15rem 1.25rem;
