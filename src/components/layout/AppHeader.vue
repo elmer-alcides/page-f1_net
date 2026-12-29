@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { Calendar, Home, Shield, Users } from '@lucide/vue';
 import { useSeasonTheme } from '@/composables/useSeasonTheme';
 import { useLiveRace } from '@/composables/useLiveRace';
+import F1NavIcon from '@/components/ui/F1NavIcon.vue';
 
 const route = useRoute();
 const { isNeutralBroadcast } = useSeasonTheme();
 const { session } = useLiveRace();
 
-const navItems = [
-  { label: 'Resumen', to: '/', icon: Home },
-  { label: 'Pilotos', to: '/pilotos', icon: Users },
-  { label: 'Equipos', desktopLabel: 'Constructores', to: '/constructores', icon: Shield },
-  { label: 'Calendario', to: '/calendario', icon: Calendar },
+const navItems: Array<{
+  id: 'resumen' | 'pilotos' | 'constructores' | 'calendario';
+  label: string;
+  desktopLabel?: string;
+  to: string;
+}> = [
+  { id: 'resumen', label: 'Resumen', to: '/' },
+  { id: 'pilotos', label: 'Pilotos', to: '/pilotos' },
+  { id: 'constructores', label: 'Equipos', desktopLabel: 'Constructores', to: '/constructores' },
+  { id: 'calendario', label: 'Calendario', to: '/calendario' },
 ];
 
 const isLiveRoute = computed(() => route.path === '/en-vivo');
@@ -65,7 +70,7 @@ function isActive(to: string): boolean {
       class="mobile-bottom-nav__item"
       :class="{ 'mobile-bottom-nav__item--active': isActive(item.to) }"
     >
-      <component :is="item.icon" :size="20" :stroke-width="isActive(item.to) ? 2.2 : 1.7" />
+      <F1NavIcon :name="item.id" :active="isActive(item.to)" />
       <span class="mobile-bottom-nav__label">{{ item.label }}</span>
     </RouterLink>
   </nav>
