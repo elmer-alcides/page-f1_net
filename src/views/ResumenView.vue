@@ -13,8 +13,9 @@ const { season, drivers, constructors, nextRace, calendar, completedRacesCount, 
 
 const top3Drivers = computed(() => drivers.value.slice(0, 3));
 const top3Constructors = computed(() => constructors.value.slice(0, 3));
-const leftStandings = computed(() => drivers.value.slice(0, 11));
-const rightStandings = computed(() => drivers.value.slice(11, 22));
+const standingsSplit = computed(() => Math.ceil(drivers.value.length / 2));
+const leftStandings = computed(() => drivers.value.slice(0, standingsSplit.value));
+const rightStandings = computed(() => drivers.value.slice(standingsSplit.value));
 </script>
 
 <template>
@@ -625,16 +626,41 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
     grid-template-columns: 1fr;
   }
   .bento-card--next {
-    min-height: 210px;
+    min-height: 220px;
   }
   .standings-grid {
     grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .standings-card:first-child {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .standings-card:last-child:not(:first-child) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-top: none;
   }
 }
 
 @media (max-width: 640px) {
   .resumen {
     padding-block: 1.25rem 2rem;
+  }
+  .bento-card--next {
+    min-height: auto;
+    padding: 1.15rem;
+    gap: 0.75rem;
+  }
+  .bento-circuit-img {
+    position: relative;
+    right: auto;
+    top: auto;
+    height: 105px;
+    max-width: 75%;
+    align-self: flex-end;
+    margin-bottom: 0.25rem;
   }
   .bento-right-top {
     grid-template-columns: 1fr;
@@ -643,12 +669,15 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
     display: none;
   }
   .podium-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+  .podium-card,
+  .podium-slot--p1 {
+    min-height: 185px;
   }
   .podium-slot--p1 {
     order: 1;
-    grid-column: 1 / -1;
   }
   .podium-slot--p2 {
     order: 2;
@@ -656,8 +685,15 @@ const rightStandings = computed(() => drivers.value.slice(11, 22));
   .podium-slot--p3 {
     order: 3;
   }
+  .podium-card__info {
+    max-width: 58%;
+  }
+  .podium-card__photo {
+    width: 46%;
+    right: 6px;
+  }
   .standings-row {
-    grid-template-columns: 28px 1fr 24px 58px;
+    grid-template-columns: 28px 1fr 34px 58px;
     padding: 0.58rem 0.8rem;
     font-size: 0.82rem;
   }

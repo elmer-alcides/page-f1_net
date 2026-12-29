@@ -230,35 +230,30 @@ const gradientStyle = computed(() => ({
 }
 
 @media (max-width: 640px) {
-  .driver-card__visual,
-  .driver-card--podium .driver-card__visual {
-    height: 132px;
-  }
-  .driver-card--podium-leader .driver-card__visual {
-    height: 158px;
+  .driver-card__visual {
+    height: 180px;
   }
   .driver-card__badge {
-    top: 8px;
-    left: 8px;
-    font-size: 0.64rem;
-    padding: 2px 6px;
+    top: 10px;
+    left: 10px;
+    font-size: 0.72rem;
+    padding: 3px 8px;
   }
   .driver-card__number {
-    top: 34px;
-    font-size: 1.9rem;
+    top: 42px;
+    font-size: 2.4rem;
   }
   .driver-card__car {
-    width: 62%;
+    width: 64%;
+    max-width: 225px;
     left: -10px;
   }
+  .driver-card__photo {
+    width: 52%;
+    right: 6px;
+  }
   .driver-card__body {
-    padding: 0.65rem 0.75rem;
-  }
-  .driver-card__family {
-    font-size: 0.92rem;
-  }
-  .driver-card__team {
-    font-size: 0.64rem;
+    padding: 0.8rem 0.95rem;
   }
 }
 </style>

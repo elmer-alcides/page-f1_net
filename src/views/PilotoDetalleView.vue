@@ -598,12 +598,38 @@ watch(
 @media (max-width: 720px) {
   .hero {
     grid-template-columns: 1fr;
-    padding: 1.15rem 1rem 0.9rem 1rem;
+    padding: 1.15rem 1rem 0 1rem;
     min-height: auto;
+    gap: 0.25rem;
   }
-  .hero__stripes,
-  .hero__right {
+  .hero__stripes {
     display: none;
+  }
+  .hero__left {
+    padding-bottom: 0.5rem;
+  }
+  .hero__given {
+    font-size: 2.1rem;
+  }
+  .hero__family {
+    font-size: 2.15rem;
+  }
+  .hero__car {
+    max-width: 340px;
+  }
+  .hero__right {
+    display: flex;
+    height: 225px;
+    margin-top: 0.25rem;
+  }
+  .hero__big-num {
+    font-size: 8.5rem;
+    right: 14px;
+    top: 10px;
+  }
+  .hero__portrait {
+    height: 440px;
+    margin-top: 6px;
   }
   .kpi-grid {
     grid-template-columns: 1fr 1fr;

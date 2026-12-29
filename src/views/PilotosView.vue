@@ -63,8 +63,8 @@ const { season, drivers, loading } = useChampionship();
     padding-block: 1.25rem 2rem;
   }
   .drivers-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
   }
 }
 </style>

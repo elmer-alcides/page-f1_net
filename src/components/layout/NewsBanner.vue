@@ -10,7 +10,13 @@ const { season, leaderDriver, leaderConstructor, nextRace } = useChampionship();
       <div class="news-banner__items">
         <div v-if="nextRace" class="news-banner__item">
           <span class="news-banner__tag">PRÓXIMA</span>
-          <span>{{ nextRace.raceName }} {{ nextRace.locality }}</span>
+          <span class="news-banner__text">
+            {{
+              nextRace.raceName.toLowerCase().includes(nextRace.locality.toLowerCase())
+                ? nextRace.raceName
+                : `${nextRace.raceName} — ${nextRace.locality}`
+            }}
+          </span>
         </div>
 
         <div v-if="leaderDriver" class="news-banner__item news-banner__item--desktop">
@@ -59,6 +65,12 @@ const { season, leaderDriver, leaderConstructor, nextRace } = useChampionship();
   align-items: center;
   gap: 8px;
   white-space: nowrap;
+  min-width: 0;
+}
+
+.news-banner__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .news-banner__tag {
