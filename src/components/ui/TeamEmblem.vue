@@ -15,7 +15,14 @@ const meta = computed(() => TEAM_REGISTRY[props.teamSlug]);
 </script>
 
 <template>
-  <span class="emblem-box" :class="[`emblem-box--${size}`, `emblem-box--${meta.logoScaleClass ?? 'standard'}`]">
+  <span
+    class="emblem-box"
+    :class="[
+      `emblem-box--${size}`,
+      `emblem-box--${meta.logoScaleClass ?? 'standard'}`,
+      `emblem-box--team-${teamSlug}`,
+    ]"
+  >
     <img
       :src="meta.logoUrl"
       :alt="meta.displayName"
@@ -40,53 +47,79 @@ const meta = computed(() => TEAM_REGISTRY[props.teamSlug]);
   display: block;
 }
 
-/* Uniform optical bounding box for tables & badges */
+/* Optically balanced table emblems (clear presence for every team) */
 .emblem-box--xs {
-  width: 24px;
-  height: 15px;
+  width: 30px;
+  height: 20px;
 }
 
+.emblem-box--xs.emblem-box--wide {
+  width: 42px;
+  height: 20px;
+}
+
+.emblem-box--xs.emblem-box--team-astonmartin {
+  width: 48px;
+  height: 20px;
+}
+
+/* GP card footer & prominent badge emblems */
 .emblem-box--sm {
-  width: 28px;
-  height: 18px;
+  width: 34px;
+  height: 24px;
+}
+
+.emblem-box--sm.emblem-box--wide {
+  width: 48px;
+  height: 24px;
+}
+
+.emblem-box--sm.emblem-box--team-astonmartin {
+  width: 56px;
+  height: 24px;
 }
 
 /* Hero emblems on Constructores cards */
 .emblem-box--hero {
-  width: 132px;
+  width: 136px;
   height: 104px;
-  opacity: 0.92;
+  opacity: 0.94;
 }
 
 .emblem-box--hero.emblem-box--wide {
-  width: 156px;
-  height: 86px;
+  width: 164px;
+  height: 88px;
+}
+
+.emblem-box--hero.emblem-box--team-astonmartin {
+  width: 184px;
+  height: 76px;
 }
 
 .emblem-box--hero.emblem-box--tall {
-  width: 106px;
-  height: 112px;
+  width: 108px;
+  height: 114px;
 }
 
 @media (max-width: 1024px) {
   .emblem-box--hero {
-    width: 108px;
+    width: 110px;
     height: 84px;
   }
   .emblem-box--hero.emblem-box--wide {
-    width: 126px;
-    height: 70px;
+    width: 132px;
+    height: 72px;
   }
 }
 
 @media (max-width: 640px) {
   .emblem-box--hero {
-    width: 84px;
-    height: 64px;
+    width: 86px;
+    height: 66px;
   }
   .emblem-box--hero.emblem-box--wide {
-    width: 98px;
-    height: 54px;
+    width: 106px;
+    height: 58px;
   }
 }
 </style>

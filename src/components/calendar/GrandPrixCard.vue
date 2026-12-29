@@ -83,7 +83,7 @@ const formattedDate = computed(() => {
               {{ race.winner.familyName.toUpperCase() }}
             </strong>
           </span>
-          <TeamEmblem :team-slug="race.winner.teamSlug" size="xs" />
+          <TeamEmblem :team-slug="race.winner.teamSlug" size="sm" />
         </template>
 
         <template v-else-if="race.status === 'next'">

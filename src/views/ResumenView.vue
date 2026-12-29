@@ -569,7 +569,7 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
 
 .standings-row {
   display: grid;
-  grid-template-columns: 34px 1fr 140px 68px;
+  grid-template-columns: 34px 1fr 164px 68px;
   align-items: center;
   gap: 10px;
   padding: 0.68rem 1rem;
@@ -696,7 +696,7 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
     right: 6px;
   }
   .standings-row {
-    grid-template-columns: 28px 1fr 34px 58px;
+    grid-template-columns: 28px 1fr 50px 58px;
     padding: 0.58rem 0.8rem;
     font-size: 0.82rem;
   }
