@@ -30,4 +30,10 @@ const year = new Date().getFullYear();
   font-weight: 600;
   letter-spacing: 0.7px;
 }
+
+@media (max-width: 720px) {
+  .app-footer {
+    padding-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px));
+  }
+}
 </style>

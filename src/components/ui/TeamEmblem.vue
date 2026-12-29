@@ -15,78 +15,78 @@ const meta = computed(() => TEAM_REGISTRY[props.teamSlug]);
 </script>
 
 <template>
-  <img
-    :src="meta.logoUrl"
-    :alt="meta.displayName"
-    class="team-emblem"
-    :class="[`team-emblem--${size}`, `team-emblem--${meta.logoScaleClass ?? 'standard'}`]"
-    loading="lazy"
-  />
+  <span class="emblem-box" :class="[`emblem-box--${size}`, `emblem-box--${meta.logoScaleClass ?? 'standard'}`]">
+    <img
+      :src="meta.logoUrl"
+      :alt="meta.displayName"
+      class="team-emblem"
+      loading="lazy"
+    />
+  </span>
 </template>
 
 <style scoped>
-.team-emblem {
-  object-fit: contain;
-  display: block;
+.emblem-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
-.team-emblem--xs {
+.team-emblem {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Uniform optical bounding box for tables & badges */
+.emblem-box--xs {
   width: 24px;
-  height: 18px;
-  padding: 1px;
+  height: 15px;
 }
 
-.team-emblem--xs.team-emblem--wide {
-  width: 34px;
-  height: 18px;
-}
-
-.team-emblem--sm {
+.emblem-box--sm {
   width: 28px;
-  height: 20px;
+  height: 18px;
 }
 
-.team-emblem--sm.team-emblem--wide {
-  width: 38px;
-  height: 20px;
-}
-
-.team-emblem--hero {
+/* Hero emblems on Constructores cards */
+.emblem-box--hero {
   width: 132px;
   height: 104px;
   opacity: 0.92;
 }
 
-.team-emblem--hero.team-emblem--wide {
-  width: 158px;
-  height: 92px;
+.emblem-box--hero.emblem-box--wide {
+  width: 156px;
+  height: 86px;
 }
 
-.team-emblem--hero.team-emblem--tall {
-  width: 112px;
-  height: 118px;
+.emblem-box--hero.emblem-box--tall {
+  width: 106px;
+  height: 112px;
 }
 
 @media (max-width: 1024px) {
-  .team-emblem--hero {
+  .emblem-box--hero {
     width: 108px;
-    height: 86px;
+    height: 84px;
   }
-  .team-emblem--hero.team-emblem--wide {
-    width: 128px;
-    height: 76px;
+  .emblem-box--hero.emblem-box--wide {
+    width: 126px;
+    height: 70px;
   }
 }
 
 @media (max-width: 640px) {
-  .team-emblem--hero {
+  .emblem-box--hero {
     width: 84px;
-    height: 66px;
+    height: 64px;
   }
-  .team-emblem--hero.team-emblem--wide {
-    width: 100px;
-    height: 58px;
+  .emblem-box--hero.emblem-box--wide {
+    width: 98px;
+    height: 54px;
   }
 }
 </style>

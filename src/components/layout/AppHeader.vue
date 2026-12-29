@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { Calendar, Home, Shield, Users } from '@lucide/vue';
 import { useSeasonTheme } from '@/composables/useSeasonTheme';
 import { useLiveRace } from '@/composables/useLiveRace';
 
@@ -9,14 +10,18 @@ const { isNeutralBroadcast } = useSeasonTheme();
 const { session } = useLiveRace();
 
 const navItems = [
-  { label: 'Resumen', to: '/' },
-  { label: 'Pilotos', to: '/pilotos' },
-  { label: 'Constructores', to: '/constructores' },
-  { label: 'Calendario', to: '/calendario' },
+  { label: 'Resumen', to: '/', icon: Home },
+  { label: 'Pilotos', to: '/pilotos', icon: Users },
+  { label: 'Equipos', desktopLabel: 'Constructores', to: '/constructores', icon: Shield },
+  { label: 'Calendario', to: '/calendario', icon: Calendar },
 ];
 
 const isLiveRoute = computed(() => route.path === '/en-vivo');
 const hasActiveLive = computed(() => Boolean(session.value?.isLiveNow || isLiveRoute.value));
+
+function isActive(to: string): boolean {
+  return to === '/' ? route.path === '/' : route.path.startsWith(to);
+}
 </script>
 
 <template>
@@ -33,12 +38,9 @@ const hasActiveLive = computed(() => Boolean(session.value?.isLiveNow || isLiveR
             :key="item.to"
             :to="item.to"
             class="desktop-nav__link"
-            :class="{
-              'desktop-nav__link--active':
-                item.to === '/' ? route.path === '/' : route.path.startsWith(item.to),
-            }"
+            :class="{ 'desktop-nav__link--active': isActive(item.to) }"
           >
-            {{ item.label }}
+            {{ item.desktopLabel ?? item.label }}
           </RouterLink>
         </nav>
       </div>
@@ -52,22 +54,21 @@ const hasActiveLive = computed(() => Boolean(session.value?.isLiveNow || isLiveR
         <span>{{ hasActiveLive ? 'EN VIVO' : 'SIN CARRERA EN VIVO' }}</span>
       </RouterLink>
     </div>
-
-    <nav class="mobile-nav" aria-label="Navegación móvil">
-      <RouterLink
-        v-for="item in navItems"
-        :key="item.to"
-        :to="item.to"
-        class="mobile-nav__tab"
-        :class="{
-          'mobile-nav__tab--active':
-            item.to === '/' ? route.path === '/' : route.path.startsWith(item.to),
-        }"
-      >
-        {{ item.label }}
-      </RouterLink>
-    </nav>
   </header>
+
+  <!-- Fixed bottom navigation bar for mobile -->
+  <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
+    <RouterLink
+      v-for="item in navItems"
+      :key="item.to"
+      :to="item.to"
+      class="mobile-bottom-nav__item"
+      :class="{ 'mobile-bottom-nav__item--active': isActive(item.to) }"
+    >
+      <component :is="item.icon" :size="20" :stroke-width="isActive(item.to) ? 2.2 : 1.7" />
+      <span class="mobile-bottom-nav__label">{{ item.label }}</span>
+    </RouterLink>
+  </nav>
 </template>
 
 <style scoped>
@@ -192,7 +193,7 @@ const hasActiveLive = computed(() => Boolean(session.value?.isLiveNow || isLiveR
   }
 }
 
-.mobile-nav {
+.mobile-bottom-nav {
   display: none;
 }
 
@@ -230,26 +231,40 @@ const hasActiveLive = computed(() => Boolean(session.value?.isLiveNow || isLiveR
     font-size: 0.68rem;
     padding: 0.36rem 0.75rem;
   }
-  .mobile-nav {
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: rgba(5, 5, 5, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--color-border);
+    padding: 0.45rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom, 0px)) 0.5rem;
+  }
+  .mobile-bottom-nav__item {
     display: flex;
-    justify-content: space-between;
-    padding: 0 1rem;
-    background: #0a0c0f;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .mobile-nav__tab {
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    color: rgba(255, 255, 255, 0.58);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     text-decoration: none;
-    padding: 0.58rem 0.2rem;
-    border-bottom: 2px solid transparent;
+    color: rgba(255, 255, 255, 0.46);
+    padding: 0.2rem 0;
+    transition: color 0.16s ease;
   }
-  .mobile-nav__tab--active {
+  .mobile-bottom-nav__item--active {
     color: #ffffff;
-    border-bottom-color: var(--color-accent);
+  }
+  .mobile-bottom-nav__label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .mobile-bottom-nav__item--active .mobile-bottom-nav__label {
+    font-weight: 800;
   }
 }
 </style>
