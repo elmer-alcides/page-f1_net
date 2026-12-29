@@ -260,7 +260,7 @@ export function getCircuitTrackAsset(circuitId: string, country: string): { url:
 const LOCAL_2026_DRIVERS = new Set([
   'ANT', 'RUS', 'VER', 'HAD', 'NOR', 'PIA', 'HAM', 'LEC',
   'LAW', 'LIN', 'GAS', 'COL', 'BEA', 'OCO', 'BOR', 'HUL',
-  'SAI', 'ALB', 'ALO', 'STR', 'BOT', 'PER',
+  'SAI', 'ALB', 'ALO', 'STR', 'BOT', 'PER', 'TSU', 'HIR', 'CAM',
 ]);
 
 export function getDriverPortraitUrl(code: string, openF1Fallback: string | null): string | null {
