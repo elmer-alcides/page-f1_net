@@ -24,14 +24,17 @@ const gradientStyle = computed(() => ({
     :to="`/pilotos/${driver.driverId}`"
     class="driver-card"
     :class="[`driver-card--${variant}`, { 'driver-card--leader': driver.position === 1 }]"
-    :style="
-      activeTransitionDriverId === driver.driverId
-        ? { viewTransitionName: 'f1-driver-hero' }
-        : undefined
-    "
+    @pointerdown="activeTransitionDriverId = driver.driverId"
     @click="activeTransitionDriverId = driver.driverId"
   >
-    <div class="driver-card__visual" :style="gradientStyle">
+    <div
+      class="driver-card__visual"
+      :style="{
+        ...gradientStyle,
+        viewTransitionName:
+          activeTransitionDriverId === driver.driverId ? 'f1-driver-hero' : undefined,
+      }"
+    >
       <div class="speed-streaks"></div>
 
       <span
@@ -52,13 +55,21 @@ const gradientStyle = computed(() => ({
         loading="lazy"
       />
 
-      <img
+      <div
         v-if="driver.headshotUrl"
-        :src="driver.headshotUrl"
-        :alt="`${driver.givenName} ${driver.familyName}`"
-        class="driver-card__photo"
-        loading="lazy"
-      />
+        class="driver-card__portrait-slot"
+        :style="{
+          viewTransitionName:
+            activeTransitionDriverId === driver.driverId ? 'f1-driver-portrait' : undefined,
+        }"
+      >
+        <img
+          :src="driver.headshotUrl"
+          :alt="`${driver.givenName} ${driver.familyName}`"
+          class="driver-card__photo"
+          loading="lazy"
+        />
+      </div>
       <div v-else class="driver-card__fallback">{{ driver.code }}</div>
     </div>
 
@@ -164,24 +175,38 @@ const gradientStyle = computed(() => ({
   pointer-events: none;
 }
 
-.driver-card__photo {
+.driver-card__portrait-slot {
   position: absolute;
   right: 4px;
   top: 8px;
+  bottom: 0;
   width: 58%;
+  overflow: hidden;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.driver-card__photo {
+  width: 100%;
   height: 230%;
   object-fit: contain;
   object-position: top center;
-  z-index: 3;
   pointer-events: none;
+}
+
+.driver-card--podium .driver-card__portrait-slot,
+.driver-card--podium-leader .driver-card__portrait-slot {
+  width: 66%;
+  right: 8px;
+  top: 10px;
 }
 
 .driver-card--podium .driver-card__photo,
 .driver-card--podium-leader .driver-card__photo {
-  width: 66%;
   height: 215%;
-  right: 8px;
-  top: 10px;
 }
 
 .driver-card__fallback {

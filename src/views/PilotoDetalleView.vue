@@ -109,7 +109,7 @@ watch(
           />
         </div>
 
-        <div class="hero__right">
+        <div class="hero__right" :style="{ viewTransitionName: 'f1-driver-portrait' }">
           <span class="hero__big-num">{{ driver.permanentNumber }}</span>
           <img
             v-if="driver.headshotUrl"
@@ -600,39 +600,73 @@ watch(
 
 @media (max-width: 720px) {
   .hero {
-    grid-template-columns: 1fr;
-    padding: 1.15rem 1rem 0 1rem;
+    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-rows: auto auto;
+    align-items: end;
+    padding: 1rem 1rem 0.85rem 1rem;
     min-height: auto;
-    gap: 0.25rem;
+    gap: 0.35rem;
   }
   .hero__stripes {
     display: none;
   }
   .hero__left {
-    padding-bottom: 0.5rem;
+    display: contents;
+  }
+  .hero__given,
+  .hero__family,
+  .hero__meta {
+    grid-column: 1;
+    text-align: left;
+    align-self: start;
+    justify-self: start;
   }
   .hero__given {
-    font-size: 2.1rem;
-  }
-  .hero__family {
-    font-size: 2.15rem;
-  }
-  .hero__car {
-    max-width: 340px;
-  }
-  .hero__right {
-    display: flex;
-    height: 225px;
+    font-size: 1.85rem;
     margin-top: 0.25rem;
   }
+  .hero__family {
+    font-size: 1.85rem;
+    margin-bottom: 0.35rem;
+  }
+  .hero__meta {
+    font-size: 0.74rem;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+  }
+  .hero__pill {
+    grid-column: 1 / -1;
+    justify-self: start;
+    white-space: nowrap;
+    font-size: 0.7rem;
+    gap: 10px;
+    padding: 4px 13px;
+    margin-top: 0.15rem;
+    margin-bottom: 0.25rem;
+  }
+  .hero__right {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    height: 176px;
+    overflow: hidden;
+  }
   .hero__big-num {
-    font-size: 8.5rem;
-    right: 14px;
-    top: 10px;
+    font-size: 6.5rem;
+    right: 4px;
+    top: 4px;
   }
   .hero__portrait {
-    height: 440px;
-    margin-top: 6px;
+    height: 360px;
+    margin-top: 4px;
+  }
+  .hero__car {
+    grid-column: 1 / -1;
+    max-width: 100%;
+    margin-top: 0.35rem;
   }
   .kpi-grid {
     grid-template-columns: 1fr 1fr;

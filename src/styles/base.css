@@ -75,37 +75,64 @@ button {
 @keyframes f1CardEnter {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.985);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .f1-stagger > * {
-  animation: f1CardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: f1CardEnter 0.62s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-.f1-stagger > *:nth-child(1) { animation-delay: 20ms; }
-.f1-stagger > *:nth-child(2) { animation-delay: 55ms; }
-.f1-stagger > *:nth-child(3) { animation-delay: 90ms; }
-.f1-stagger > *:nth-child(4) { animation-delay: 125ms; }
-.f1-stagger > *:nth-child(5) { animation-delay: 160ms; }
-.f1-stagger > *:nth-child(6) { animation-delay: 195ms; }
-.f1-stagger > *:nth-child(7) { animation-delay: 230ms; }
-.f1-stagger > *:nth-child(8) { animation-delay: 265ms; }
-.f1-stagger > *:nth-child(n + 9) { animation-delay: 290ms; }
+.f1-stagger > *:nth-child(1) { animation-delay: 30ms; }
+.f1-stagger > *:nth-child(2) { animation-delay: 75ms; }
+.f1-stagger > *:nth-child(3) { animation-delay: 120ms; }
+.f1-stagger > *:nth-child(4) { animation-delay: 165ms; }
+.f1-stagger > *:nth-child(5) { animation-delay: 210ms; }
+.f1-stagger > *:nth-child(6) { animation-delay: 255ms; }
+.f1-stagger > *:nth-child(7) { animation-delay: 300ms; }
+.f1-stagger > *:nth-child(8) { animation-delay: 345ms; }
+.f1-stagger > *:nth-child(n + 9) { animation-delay: 380ms; }
 
 ::view-transition-group(f1-driver-hero) {
-  animation-duration: 0.36s;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(f1-driver-hero),
+::view-transition-new(f1-driver-hero) {
+  height: 100%;
+  object-fit: cover;
+  overflow: hidden;
+  border-radius: 12px;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(f1-driver-portrait) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+::view-transition-old(f1-driver-portrait),
+::view-transition-new(f1-driver-portrait) {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  object-position: top center;
+  overflow: hidden;
+  animation-duration: 0.6s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.24s;
-  animation-timing-function: ease-out;
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

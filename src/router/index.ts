@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { createRouter, createWebHashHistory } from 'vue-router';
 import ResumenView from '@/views/ResumenView.vue';
 import PilotosView from '@/views/PilotosView.vue';
@@ -24,7 +24,9 @@ const router = createRouter({
   ],
 });
 
-router.beforeResolve((to, from, next) => {
+let pendingTransitionResolve: (() => void) | null = null;
+
+router.beforeResolve(async (to, from) => {
   const targetDriver =
     typeof to.params.driverId === 'string'
       ? to.params.driverId
@@ -34,18 +36,41 @@ router.beforeResolve((to, from, next) => {
   activeTransitionDriverId.value = targetDriver;
 
   const doc = document as Document & {
-    startViewTransition?: (cb: () => void | Promise<void>) => { finished: Promise<void> };
+    startViewTransition?: (cb: () => Promise<void>) => { finished: Promise<void> };
   };
   const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   if (!doc.startViewTransition || prefersReduced || to.path === from.path) {
-    next();
     return;
   }
 
-  doc.startViewTransition(() => {
-    next();
+  // Flush reactive view-transition-name onto the source card BEFORE the browser captures the old snapshot
+  await nextTick();
+
+  await new Promise<void>((resolveReady) => {
+    const transition = doc.startViewTransition!(
+      () =>
+        new Promise<void>((resolveUpdate) => {
+          pendingTransitionResolve = resolveUpdate;
+          resolveReady();
+        }),
+    );
+    transition.finished
+      .catch(() => {})
+      .finally(() => {
+        if (!to.params.driverId) {
+          activeTransitionDriverId.value = null;
+        }
+      });
   });
+});
+
+router.afterEach(async () => {
+  if (pendingTransitionResolve) {
+    await nextTick();
+    pendingTransitionResolve();
+    pendingTransitionResolve = null;
+  }
 });
 
 export default router;
