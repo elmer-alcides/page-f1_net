@@ -66,7 +66,7 @@ const formattedDate = computed(() => {
         }"
         width="121"
         height="85"
-        decoding="async"
+        decoding="sync"
       />
     </div>
 

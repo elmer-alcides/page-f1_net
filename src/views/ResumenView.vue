@@ -56,7 +56,7 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
             class="bento-circuit-img"
             :class="{ 'bento-circuit-img--invert': nextRace.invertCircuit }"
             fetchpriority="high"
-            decoding="async"
+            decoding="sync"
           />
           <div class="bento-next-content">
             <span class="bento-kicker">
@@ -180,7 +180,7 @@ const rightStandings = computed(() => drivers.value.slice(standingsSplit.value))
                 :alt="`${d.givenName} ${d.familyName}`"
                 class="podium-card__photo"
                 fetchpriority="high"
-                decoding="async"
+                decoding="sync"
               />
             </div>
           </RouterLink>

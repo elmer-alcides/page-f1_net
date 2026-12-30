@@ -71,11 +71,11 @@ button {
   text-transform: uppercase;
 }
 
-/* Staggered card entrance animations & Container Transform (View Transitions) */
+/* Subtle card entrance without blank opacity-0 image flicker */
 @keyframes f1CardEnter {
   from {
-    opacity: 0;
-    transform: translateY(14px);
+    opacity: 0.72;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -84,18 +84,14 @@ button {
 }
 
 .f1-stagger > * {
-  animation: f1CardEnter 0.62s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: f1CardEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-.f1-stagger > *:nth-child(1) { animation-delay: 30ms; }
-.f1-stagger > *:nth-child(2) { animation-delay: 75ms; }
-.f1-stagger > *:nth-child(3) { animation-delay: 120ms; }
-.f1-stagger > *:nth-child(4) { animation-delay: 165ms; }
-.f1-stagger > *:nth-child(5) { animation-delay: 210ms; }
-.f1-stagger > *:nth-child(6) { animation-delay: 255ms; }
-.f1-stagger > *:nth-child(7) { animation-delay: 300ms; }
-.f1-stagger > *:nth-child(8) { animation-delay: 345ms; }
-.f1-stagger > *:nth-child(n + 9) { animation-delay: 380ms; }
+.f1-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.f1-stagger > *:nth-child(2) { animation-delay: 20ms; }
+.f1-stagger > *:nth-child(3) { animation-delay: 40ms; }
+.f1-stagger > *:nth-child(4) { animation-delay: 55ms; }
+.f1-stagger > *:nth-child(n + 5) { animation-delay: 70ms; }
 
 ::view-transition-group(f1-driver-hero) {
   animation-duration: 0.6s;

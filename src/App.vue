@@ -45,4 +45,10 @@ watch(
 .app-main {
   flex: 1;
 }
+
+@media (max-width: 720px) {
+  .app-shell {
+    padding-bottom: 64px;
+  }
+}
 </style>

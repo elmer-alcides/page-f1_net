@@ -51,11 +51,11 @@ const gradientStyle = computed(() => ({
       <img
         v-if="variant === 'grid'"
         :src="teamMeta.carUrl"
-        :alt="`Monoplaza 2026 ${driver.teamName}`"
+        :alt="`Monoplaza ${driver.teamName}`"
         class="driver-card__car"
         :loading="eager ? 'eager' : 'lazy'"
         :fetchpriority="eager ? 'high' : 'auto'"
-        decoding="async"
+        :decoding="eager ? 'sync' : 'async'"
       />
 
       <div
@@ -72,7 +72,7 @@ const gradientStyle = computed(() => ({
           class="driver-card__photo"
           :loading="eager ? 'eager' : 'lazy'"
           :fetchpriority="eager ? 'high' : 'auto'"
-          decoding="async"
+          :decoding="eager ? 'sync' : 'async'"
         />
       </div>
       <div v-else class="driver-card__fallback">{{ driver.code }}</div>

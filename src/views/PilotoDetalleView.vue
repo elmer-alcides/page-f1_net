@@ -104,10 +104,10 @@ watch(
 
           <img
             :src="teamMeta.carUrl"
-            :alt="`Monoplaza 2026 ${driver.teamName}`"
+            :alt="`Monoplaza ${season} ${driver.teamName}`"
             class="hero__car"
             fetchpriority="high"
-            decoding="async"
+            decoding="sync"
           />
         </div>
 
@@ -123,7 +123,7 @@ watch(
               :alt="`${driver.givenName} ${driver.familyName}`"
               class="hero__portrait"
               fetchpriority="high"
-              decoding="async"
+              decoding="sync"
             />
           </div>
         </div>
@@ -157,7 +157,7 @@ watch(
           <div class="kpi-card__row">
             <SkeletonBlock v-if="loadingResults" width="46px" height="28px" radius="4px" />
             <strong v-else class="kpi-card__val">{{ results.length }}</strong>
-            <span class="kpi-card__unit">DE {{ calendar.length || 23 }}</span>
+            <span v-if="calendar.length > 0" class="kpi-card__unit">DE {{ calendar.length }}</span>
           </div>
         </div>
       </section>

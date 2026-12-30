@@ -6,7 +6,7 @@ import { TEAM_REGISTRY } from '@/services/f1-registry';
 const props = withDefaults(
   defineProps<{
     teamSlug: TeamSlug;
-    size?: 'xs' | 'sm' | 'hero';
+    size?: 'xxs' | 'xs' | 'sm' | 'hero';
   }>(),
   { size: 'sm' },
 );
@@ -27,7 +27,7 @@ const meta = computed(() => TEAM_REGISTRY[props.teamSlug]);
       :src="meta.logoUrl"
       :alt="meta.displayName"
       class="team-emblem"
-      loading="lazy"
+      decoding="sync"
     />
   </span>
 </template>
@@ -47,36 +47,32 @@ const meta = computed(() => TEAM_REGISTRY[props.teamSlug]);
   display: block;
 }
 
-/* Optically balanced table emblems (clear presence for every team) */
+/* Dense live timing tower: uniform fixed slot so driver codes align vertically */
+.emblem-box--xxs {
+  width: 24px;
+  height: 14px;
+}
+
+/* Standings tables: uniform compact slot so team names align cleanly */
 .emblem-box--xs {
   width: 30px;
-  height: 20px;
-}
-
-.emblem-box--xs.emblem-box--wide {
-  width: 42px;
-  height: 20px;
-}
-
-.emblem-box--xs.emblem-box--team-astonmartin {
-  width: 48px;
-  height: 20px;
+  height: 16px;
 }
 
 /* GP card footer & prominent badge emblems */
 .emblem-box--sm {
-  width: 34px;
-  height: 24px;
+  width: 32px;
+  height: 20px;
 }
 
 .emblem-box--sm.emblem-box--wide {
-  width: 48px;
-  height: 24px;
+  width: 42px;
+  height: 20px;
 }
 
 .emblem-box--sm.emblem-box--team-astonmartin {
-  width: 56px;
-  height: 24px;
+  width: 46px;
+  height: 20px;
 }
 
 /* Hero emblems on Constructores cards */

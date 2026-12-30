@@ -50,9 +50,9 @@ const gradientStyle = computed(() => ({
 
       <img
         :src="constructorItem.meta.carUrl"
-        :alt="`Monoplaza 2026 ${constructorItem.name}`"
+        :alt="`Monoplaza ${constructorItem.name}`"
         class="constructor-card__car"
-        loading="lazy"
+        decoding="sync"
       />
     </div>
 

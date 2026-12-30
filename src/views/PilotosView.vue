@@ -24,7 +24,7 @@ const { season, drivers, loading } = useChampionship();
         v-for="(driver, idx) in drivers"
         :key="driver.driverId"
         :driver="driver"
-        :eager="idx < 4"
+        :eager="idx < 8"
       />
     </div>
   </div>

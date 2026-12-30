@@ -22,7 +22,7 @@ const flagUrl = computed(() => {
     :style="{ width: `${size}px`, height: `${size}px` }"
     :title="code"
   >
-    <img v-if="flagUrl" :src="flagUrl" :alt="code" class="nat-flag__img" loading="lazy" />
+    <img v-if="flagUrl" :src="flagUrl" :alt="code" class="nat-flag__img" decoding="sync" />
     <span v-else class="nat-flag__code">{{ code }}</span>
   </span>
 </template>
