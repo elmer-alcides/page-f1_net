@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue';
-import { Flag, Play } from '@lucide/vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { Flag, Pause, Play } from '@lucide/vue';
 import { useChampionship } from '@/composables/useChampionship';
-import { useLiveRace } from '@/composables/useLiveRace';
+import { formatReplayClock, useLiveRace } from '@/composables/useLiveRace';
 import LiveTrackMap from '@/components/live/LiveTrackMap.vue';
 import LiveTimingTower from '@/components/live/LiveTimingTower.vue';
 
@@ -12,50 +12,89 @@ const {
   rows,
   raceControl,
   flagStatus,
+  yellowSectors,
   replayActive,
+  replayPlaying,
+  replayLaps,
+  replayTimeMs,
+  replayTotalDurationMs,
+  replayCurrentLap,
+  replaySpeed,
+  replayChunkLoading,
   selectedDriverCode,
   gapMode,
+  loadingLive,
+  liveError,
+  circuitGeometry,
+  currentCarLocations,
+  hasReplayTimeline,
+  telemetryStats,
   isStreamingOrReplay,
   duelSummary,
   initLiveSession,
-  setFlag,
-  triggerOvertake,
-  triggerAbandonment,
+  seekReplayToMs,
+  seekToLap,
+  cycleReplaySpeed,
+  startLivePolling,
+  stopLivePolling,
+  startReplayPlayback,
+  toggleReplayPlayback,
+  stopReplayPlayback,
 } = useLiveRace();
 
 const mobileTab = ref<'positions' | 'control' | 'stats'>('positions');
-let autoTimer = 0;
+
+const replayProgressPct = computed(() => {
+  if (replayTotalDurationMs.value <= 0) return 0;
+  return Math.min(100, Math.max(0, (replayTimeMs.value / replayTotalDurationMs.value) * 100));
+});
 
 function toggleDriver(code: string) {
   selectedDriverCode.value = selectedDriverCode.value === code ? null : code;
 }
 
+function openReplay() {
+  replayActive.value = true;
+  startReplayPlayback();
+}
+
+function onScrubInput(event: Event) {
+  const value = Number((event.target as HTMLInputElement).value);
+  if (Number.isFinite(value)) {
+    seekReplayToMs(value);
+  }
+}
+
+function onLapSelect(event: Event) {
+  const lap = Number((event.target as HTMLSelectElement).value);
+  if (Number.isFinite(lap)) {
+    seekToLap(lap);
+  }
+}
+
 watch(
   drivers,
   (list) => {
-    if (list.length > 0 && rows.value.length === 0) {
-      initLiveSession(list);
+    if (rows.value.length === 0 && !loadingLive.value) {
+      void initLiveSession(list);
     }
   },
   { immediate: true },
 );
 
 onMounted(() => {
-  autoTimer = window.setInterval(() => {
-    if (isStreamingOrReplay.value && flagStatus.value === 'green') {
-      triggerOvertake();
-    }
-  }, 7500);
+  startLivePolling(drivers.value);
 });
 
 onUnmounted(() => {
-  window.clearInterval(autoTimer);
+  stopLivePolling();
+  stopReplayPlayback();
 });
 </script>
 
 <template>
   <div class="live-page">
-    <!-- Offline state when no live race is active and user hasn't started Replay -->
+    <!-- Offline state when no live session is active and user hasn't opened Replay -->
     <section v-if="!isStreamingOrReplay" class="offline-wrap container">
       <div class="offline-card">
         <div>
@@ -63,21 +102,32 @@ onUnmounted(() => {
           <h1 class="offline-card__title">NO HAY SESIÓN EN CURSO</h1>
           <p class="offline-card__desc">
             Cuando comience la próxima práctica, clasificación o carrera, esta vista habilitará el
-            mapa interactivo, control de carrera y las posiciones en tiempo real.
+            mapa interactivo, control de carrera y las posiciones en tiempo real desde OpenF1.
           </p>
         </div>
 
         <div class="offline-card__right">
-          <div class="offline-card__next">
-            <span class="offline-card__label">PRÓXIMA CARRERA</span>
-            <strong>{{ nextRace?.raceName ?? session?.meetingName ?? 'UNITED STATES GRAND PRIX' }}</strong>
-            <span class="offline-card__date">
-              {{ nextRace?.date ?? '2026-10-25' }} &nbsp; {{ (nextRace?.time ?? '19:00:00Z').slice(0, 5) }} UTC
+          <div v-if="nextRace || session" class="offline-card__next">
+            <span class="offline-card__label">
+              {{ nextRace?.status === 'completed' ? 'ÚLTIMA CARRERA DISPUTADA' : 'PRÓXIMA CARRERA' }}
+            </span>
+            <strong>{{ nextRace?.raceName ?? session?.meetingName }}</strong>
+            <span v-if="nextRace" class="offline-card__date">
+              {{ nextRace.date }}
+              <template v-if="nextRace.time"> &nbsp; {{ nextRace.time.slice(0, 5) }} UTC</template>
+            </span>
+            <span v-else-if="session?.dateStart" class="offline-card__date">
+              {{ session.dateStart.slice(0, 10) }}
             </span>
           </div>
-          <button type="button" class="replay-btn" @click="replayActive = true">
+          <button
+            type="button"
+            class="replay-btn"
+            :disabled="!session && !loadingLive"
+            @click="openReplay"
+          >
             <Play :size="14" />
-            <span>VER REPLAY ÚLTIMA CARRERA</span>
+            <span>VER TELEMETRÍA ÚLTIMA SESIÓN</span>
           </button>
         </div>
       </div>
@@ -95,10 +145,14 @@ onUnmounted(() => {
         <div class="race-bar__inner container">
           <div class="race-bar__left">
             <span class="race-bar__live">{{ session?.isLiveNow ? 'EN VIVO' : 'REPLAY' }}</span>
-            <strong class="race-bar__gp">{{ session?.meetingName ?? 'UNITED STATES GRAND PRIX' }}</strong>
-            <span class="race-bar__session">{{ session?.sessionName ?? 'CARRERA' }}</span>
-            <span class="race-bar__lap">
-              VUELTA <strong>{{ session?.currentLap ?? 41 }} / {{ session?.totalLaps ?? 56 }}</strong>
+            <strong class="race-bar__gp">{{ session?.meetingName ?? 'SESIÓN F1' }}</strong>
+            <span v-if="session?.sessionName" class="race-bar__session">{{ session.sessionName }}</span>
+            <span v-if="replayCurrentLap !== null" class="race-bar__lap">
+              VUELTA
+              <strong>
+                {{ replayCurrentLap }}
+                <template v-if="session?.totalLaps"> / {{ session.totalLaps }}</template>
+              </strong>
             </span>
           </div>
 
@@ -121,59 +175,99 @@ onUnmounted(() => {
                 }}
               </span>
             </span>
-            <span class="weather-item">PISTA <strong>{{ session?.trackTemp ?? 42 }}°C</strong></span>
-            <span class="weather-item weather-item--desktop">
-              AIRE <strong>{{ session?.airTemp ?? 28 }}°C</strong>
+            <span v-if="session?.trackTemp !== null && session?.trackTemp !== undefined" class="weather-item">
+              PISTA <strong>{{ session.trackTemp }}°C</strong>
             </span>
-            <span class="weather-item weather-item--desktop">
-              {{ session?.rainfall ? 'LLUVIA' : 'SECO' }}
+            <span
+              v-if="session?.airTemp !== null && session?.airTemp !== undefined"
+              class="weather-item weather-item--desktop"
+            >
+              AIRE <strong>{{ session.airTemp }}°C</strong>
+            </span>
+            <span
+              v-if="session?.rainfall !== null && session?.rainfall !== undefined"
+              class="weather-item weather-item--desktop"
+            >
+              {{ session.rainfall ? 'LLUVIA' : 'SECO' }}
             </span>
           </div>
         </div>
+      </div>
+
+      <div v-if="liveError && rows.length === 0" class="container live-error">
+        {{ liveError }}
       </div>
 
       <div class="workspace container">
         <div class="workspace__left">
           <LiveTrackMap
             :drivers="rows"
+            :geometry="circuitGeometry"
+            :locations="currentCarLocations"
             :flag-status="flagStatus"
+            :yellow-sectors="yellowSectors"
             :selected-code="selectedDriverCode"
-            :circuit-name="session?.circuitShortName ?? 'Circuit of the Americas'"
-            :country-name="session?.countryName ?? 'Austin, EE. UU.'"
+            :circuit-name="session?.circuitShortName ?? ''"
+            :country-name="session?.countryName ?? ''"
+            :loading="loadingLive"
             @select="toggleDriver"
           >
-            <template #controls>
-              <div class="sim-controls">
-                <div class="pill-group">
-                  <button
-                    type="button"
-                    class="pill"
-                    :class="{ 'pill--active': flagStatus === 'green' }"
-                    @click="setFlag('green')"
-                  >
-                    Verde
-                  </button>
-                  <button
-                    type="button"
-                    class="pill pill--yellow"
-                    :class="{ 'pill--active': flagStatus === 'yellow' }"
-                    @click="setFlag('yellow')"
-                  >
-                    Amarilla
-                  </button>
-                  <button
-                    type="button"
-                    class="pill pill--red"
-                    :class="{ 'pill--active': flagStatus === 'red' }"
-                    @click="setFlag('red')"
-                  >
-                    Roja
-                  </button>
+            <!-- Subtle video-style replay scrubber docked cleanly at the bottom of the map -->
+            <template v-if="hasReplayTimeline && !session?.isLiveNow" #footer>
+              <div class="replay-dock" role="region" aria-label="Control de replay de telemetría">
+                <button
+                  type="button"
+                  class="dock-icon-btn"
+                  :aria-label="replayPlaying ? 'Pausar replay' : 'Reproducir replay'"
+                  @click="toggleReplayPlayback"
+                >
+                  <Pause v-if="replayPlaying" :size="13" />
+                  <Play v-else :size="13" />
+                </button>
+
+                <button
+                  type="button"
+                  class="dock-speed-btn"
+                  title="Velocidad de reproducción"
+                  @click="cycleReplaySpeed"
+                >
+                  {{ replaySpeed }}x
+                </button>
+
+                <span class="dock-clock">{{ formatReplayClock(replayTimeMs) }}</span>
+
+                <div class="dock-scrubber-wrap">
+                  <input
+                    type="range"
+                    class="dock-scrubber"
+                    :min="0"
+                    :max="replayTotalDurationMs"
+                    :step="500"
+                    :value="Math.round(replayTimeMs)"
+                    :style="{ '--progress': `${replayProgressPct}%` }"
+                    aria-label="Línea de tiempo de la carrera"
+                    @input="onScrubInput"
+                  />
                 </div>
-                <div class="pill-group">
-                  <button type="button" class="pill" @click="triggerOvertake">Rebase</button>
-                  <button type="button" class="pill" @click="triggerAbandonment">Abandono</button>
-                </div>
+
+                <span class="dock-clock dock-clock--muted">
+                  {{ formatReplayClock(replayTotalDurationMs) }}
+                </span>
+
+                <span v-if="replayChunkLoading" class="dock-sync-dot" title="Cargando tramo..."></span>
+
+                <label v-if="replayLaps.length > 0" class="dock-lap-select-wrap">
+                  <span class="sr-only">Seleccionar vuelta</span>
+                  <select
+                    class="dock-lap-select"
+                    :value="replayCurrentLap ?? replayLaps[0].lapNumber"
+                    @change="onLapSelect"
+                  >
+                    <option v-for="l in replayLaps" :key="l.lapNumber" :value="l.lapNumber">
+                      Vuelta {{ l.lapNumber }} de {{ session?.totalLaps ?? replayLaps.length }}
+                    </option>
+                  </select>
+                </label>
               </div>
             </template>
           </LiveTrackMap>
@@ -213,16 +307,21 @@ onUnmounted(() => {
             >
               <div class="info-panel__head">
                 <span>CONTROL DE CARRERA</span>
-                <span class="muted">VUELTA {{ session?.currentLap ?? 41 }}</span>
+                <span v-if="replayCurrentLap" class="muted">VUELTA {{ replayCurrentLap }}</span>
               </div>
-              <div class="event-list">
+              <div v-if="raceControl.length > 0" class="event-list">
                 <div v-for="ev in raceControl" :key="ev.id" class="event-row">
-                  <span class="event-lap">V{{ ev.lap }}</span>
+                  <span class="event-lap" :title="ev.lap !== null ? `Vuelta ${ev.lap}` : undefined">
+                    {{ ev.lap !== null ? `Vta. ${ev.lap}` : '—' }}
+                  </span>
                   <div>
                     <span class="event-tag" :class="`event-tag--${ev.tone}`">{{ ev.tag }}</span>
                     <span class="event-msg">{{ ev.message }}</span>
                   </div>
                 </div>
+              </div>
+              <div v-else class="panel-empty">
+                Sin mensajes registrados en Control de Carrera.
               </div>
             </section>
 
@@ -232,18 +331,30 @@ onUnmounted(() => {
             >
               <div class="info-panel__head">
                 <span>DATOS DE SESIÓN</span>
-                <span class="muted">TIEMPO REAL</span>
+                <span class="muted">{{ session?.isLiveNow ? 'TIEMPO REAL' : 'OPENF1' }}</span>
               </div>
               <div class="stats-grid">
                 <div class="stat-cell">
                   <span class="stat-label">VUELTA RÁPIDA</span>
-                  <strong class="stat-val stat-val--purple">1:34.812</strong>
-                  <span class="stat-sub">{{ rows[0]?.code ?? 'ANT' }} (V39)</span>
+                  <strong class="stat-val stat-val--purple">
+                    {{ telemetryStats.fastestLap?.time ?? '—' }}
+                  </strong>
+                  <span class="stat-sub">
+                    {{
+                      telemetryStats.fastestLap
+                        ? `${telemetryStats.fastestLap.driverCode} — Vuelta ${telemetryStats.fastestLap.lapNumber}`
+                        : 'Sin datos'
+                    }}
+                  </span>
                 </div>
                 <div class="stat-cell">
                   <span class="stat-label">VELOCIDAD PUNTA</span>
-                  <strong class="stat-val">334 KM/H</strong>
-                  <span class="stat-sub">{{ rows[1]?.code ?? 'VER' }}</span>
+                  <strong class="stat-val">
+                    {{ telemetryStats.topSpeed ? `${telemetryStats.topSpeed.speedKmh} KM/H` : '—' }}
+                  </strong>
+                  <span class="stat-sub">
+                    {{ telemetryStats.topSpeed?.driverCode ?? 'Sin datos' }}
+                  </span>
                 </div>
                 <div class="stat-cell">
                   <span class="stat-label">DUELO P1 VS P2</span>
@@ -252,9 +363,17 @@ onUnmounted(() => {
                 </div>
                 <div class="stat-cell">
                   <span class="stat-label">CLIMA EN PISTA</span>
-                  <strong class="stat-val">{{ session?.trackTemp ?? 42 }}°C PISTA</strong>
+                  <strong class="stat-val">
+                    {{
+                      session?.trackTemp !== null && session?.trackTemp !== undefined
+                        ? `${session.trackTemp}°C PISTA`
+                        : '—'
+                    }}
+                  </strong>
                   <span class="stat-sub">
-                    AIRE {{ session?.airTemp ?? 28 }}°C &nbsp; VIENTO {{ session?.windSpeed ?? 11 }} KM/H
+                    AIRE {{ session?.airTemp !== null && session?.airTemp !== undefined ? `${session.airTemp}°C` : '—' }}
+                    &nbsp; VIENTO
+                    {{ session?.windSpeed !== null && session?.windSpeed !== undefined ? `${session.windSpeed} KM/H` : '—' }}
                   </span>
                 </div>
               </div>
@@ -282,6 +401,13 @@ onUnmounted(() => {
 <style scoped>
 .live-page {
   background: #050505;
+}
+
+.live-error {
+  padding-top: 1.25rem;
+  color: #ff6b6b;
+  font-size: 0.88rem;
+  font-weight: 700;
 }
 
 .offline-wrap {
@@ -364,8 +490,180 @@ onUnmounted(() => {
   cursor: pointer;
 }
 
-.replay-btn:hover {
+.replay-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.replay-btn:hover:not(:disabled) {
   opacity: 0.9;
+}
+
+/* Subtle video-style replay dock integrated at the bottom edge of LiveTrackMap */
+.replay-dock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.44rem 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(9, 11, 15, 0.92);
+}
+
+.dock-icon-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: none;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.88);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dock-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.dock-speed-btn {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.dock-speed-btn:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.dock-clock {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dock-clock--muted {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.dock-scrubber-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 60px;
+}
+
+.dock-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+  background: linear-gradient(
+    90deg,
+    rgba(225, 6, 0, 0.85) 0%,
+    rgba(225, 6, 0, 0.85) var(--progress, 0%),
+    rgba(255, 255, 255, 0.14) var(--progress, 0%),
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  transition: height 0.12s ease;
+}
+
+.dock-scrubber:hover {
+  height: 5px;
+}
+
+.dock-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #e10600;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.dock-scrubber:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+.dock-scrubber::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #e10600;
+  cursor: pointer;
+}
+
+.dock-sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  flex-shrink: 0;
+  animation: syncBlink 0.9s ease-in-out infinite;
+}
+
+@keyframes syncBlink {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.dock-lap-select-wrap {
+  flex-shrink: 0;
+}
+
+.dock-lap-select {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.88);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.dock-lap-select option {
+  background: #101319;
+  color: #ffffff;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .race-bar {
@@ -474,61 +772,23 @@ onUnmounted(() => {
 }
 
 .workspace {
-  padding-block: 1.35rem 2.25rem;
+  padding-block: 1.2rem 2rem;
   display: grid;
-  grid-template-columns: 1fr 418px;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) 464px;
+  gap: 1.2rem;
   align-items: stretch;
 }
 
 .workspace__left {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.2rem;
+  min-width: 0;
 }
 
-.sim-controls {
+.workspace__right {
+  min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.pill-group {
-  display: inline-flex;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 5px;
-  padding: 2px;
-  gap: 2px;
-}
-
-.pill {
-  font-size: 0.68rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
-  padding: 3px 8px;
-  border-radius: 3px;
-  color: rgba(255, 255, 255, 0.62);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-}
-
-.pill--active {
-  background: #ffffff;
-  color: #050505;
-}
-
-.pill--yellow.pill--active {
-  background: var(--color-flag-yellow);
-  color: #050505;
-}
-
-.pill--red.pill--active {
-  background: var(--color-live);
-  color: #ffffff;
 }
 
 .mobile-seg {
@@ -538,8 +798,9 @@ onUnmounted(() => {
 .bottom-cards {
   display: grid;
   grid-template-columns: 1.25fr 1fr;
-  gap: 1.25rem;
+  gap: 1.2rem;
   flex: 1;
+  min-height: 0;
 }
 
 .info-panel {
@@ -549,10 +810,11 @@ onUnmounted(() => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 .info-panel__head {
-  padding: 0.65rem 1.05rem;
+  padding: 0.62rem 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background: var(--color-bg-panel-header);
   display: flex;
@@ -561,10 +823,26 @@ onUnmounted(() => {
   font-size: 0.78rem;
   font-weight: 900;
   letter-spacing: 1.2px;
+  flex-shrink: 0;
+}
+
+.event-list {
+  flex: 1;
+  min-height: 0;
+  max-height: 222px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
 .muted {
   font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.panel-empty {
+  padding: 1.25rem 1rem;
+  font-size: 0.82rem;
   color: rgba(255, 255, 255, 0.5);
 }
 
@@ -582,11 +860,12 @@ onUnmounted(() => {
 }
 
 .event-lap {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 900;
-  color: rgba(255, 255, 255, 0.45);
-  width: 28px;
+  color: rgba(255, 255, 255, 0.5);
+  width: 46px;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .event-tag {
@@ -675,9 +954,9 @@ onUnmounted(() => {
   color: rgba(255, 255, 255, 0.72);
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .workspace {
-    grid-template-columns: 1fr 310px;
+    grid-template-columns: minmax(0, 1fr) 360px;
   }
 }
 
@@ -692,11 +971,16 @@ onUnmounted(() => {
     align-items: flex-start;
   }
   .weather-item--desktop,
-  .race-bar__session {
+  .race-bar__session,
+  .dock-clock--muted {
     display: none;
   }
+  .replay-dock {
+    gap: 7px;
+    padding: 0.4rem 0.65rem;
+  }
   .workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding-block: 1rem 1.75rem;
   }
   .mobile-seg {

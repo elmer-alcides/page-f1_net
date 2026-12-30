@@ -43,7 +43,7 @@ const emit = defineEmits<{
       <span>PILOTO</span>
       <span>{{ gapMode === 'leader' ? 'LÍDER' : 'INT' }}</span>
       <span>GOMA</span>
-      <span class="col-lap">ÚLT. V.</span>
+      <span class="col-lap">ÚLT. VUELTA</span>
     </div>
 
     <div class="tower__list">
@@ -66,26 +66,33 @@ const emit = defineEmits<{
 
         <span class="col-driver">
           <span class="team-bar" :style="{ background: row.teamColor }"></span>
-          <TeamEmblem :team-slug="row.teamSlug" size="xs" />
-          <span>{{ row.code }}</span>
+          <TeamEmblem :team-slug="row.teamSlug" size="xxs" />
+          <span class="driver-code">{{ row.code }}</span>
           <span v-if="row.delta === 'up'" class="delta delta--up">▲</span>
           <span v-else-if="row.delta === 'down'" class="delta delta--down">▼</span>
         </span>
 
         <span class="col-gap">
-          <span v-if="row.status === 'out'" class="out-pill">OUT</span>
+          <span v-if="row.status === 'out'" class="out-pill">{{ row.statusLabel ?? 'OUT' }}</span>
           <strong v-else-if="idx === 0">LÍDER</strong>
           <span v-else>
-            +{{ (gapMode === 'leader' ? row.gapToLeader : row.interval).toFixed(3) }}
+            {{ gapMode === 'leader' ? row.gapText : row.intervalText }}
           </span>
         </span>
 
         <span class="col-tyre">
           <span v-if="row.status === 'out'" class="box-label">BOX</span>
-          <template v-else>
+          <template v-else-if="row.tyre">
             <span class="tyre" :class="`tyre--${row.tyre.toLowerCase()}`">{{ row.tyre }}</span>
-            <span class="stint">{{ row.stintLaps }}V</span>
+            <span
+              v-if="row.stintLaps !== null"
+              class="stint"
+              :title="`${row.stintLaps} vueltas con este neumático`"
+            >
+              {{ row.stintLaps }} vtas
+            </span>
           </template>
+          <span v-else class="box-label">—</span>
         </span>
 
         <span
@@ -111,6 +118,8 @@ const emit = defineEmits<{
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  width: 100%;
 }
 
 .tower__header {
@@ -166,13 +175,17 @@ const emit = defineEmits<{
 
 .timing-row {
   display: grid;
-  grid-template-columns: 30px 116px 78px 64px 76px;
+  grid-template-columns: 28px 100px minmax(0, 1fr) 74px 82px;
   align-items: center;
-  padding: 0.34rem 1rem;
+  padding: 0.36rem 1.05rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.055);
-  gap: 6px;
-  font-size: 0.82rem;
-  min-height: 33px;
+  gap: 8px;
+  font-size: 0.84rem;
+  min-height: 34px;
+}
+
+.timing-row > * {
+  min-width: 0;
 }
 
 .timing-row:last-child {
@@ -241,6 +254,7 @@ const emit = defineEmits<{
 .col-pos {
   font-weight: 800;
   color: rgba(255, 255, 255, 0.52);
+  font-variant-numeric: tabular-nums;
 }
 
 .col-pos--top {
@@ -252,6 +266,11 @@ const emit = defineEmits<{
   align-items: center;
   gap: 6px;
   font-weight: 900;
+  white-space: nowrap;
+}
+
+.driver-code {
+  letter-spacing: 0.4px;
 }
 
 .team-bar {
@@ -276,6 +295,10 @@ const emit = defineEmits<{
 .col-gap {
   font-weight: 700;
   color: rgba(255, 255, 255, 0.9);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .out-pill {
@@ -336,13 +359,16 @@ const emit = defineEmits<{
 }
 
 .stint {
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.56);
+  white-space: nowrap;
 }
 
 .col-lap {
   text-align: right;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .lap--purple {
@@ -359,11 +385,12 @@ const emit = defineEmits<{
   color: rgba(255, 255, 255, 0.48);
 }
 
-@media (max-width: 1120px) and (min-width: 821px) {
+@media (max-width: 1180px) and (min-width: 821px) {
   .timing-row {
-    grid-template-columns: 26px 1fr 70px 44px;
+    grid-template-columns: 24px 92px minmax(0, 1fr) 46px 72px;
+    padding-inline: 0.85rem;
+    gap: 6px;
   }
-  .col-lap,
   .stint {
     display: none;
   }
@@ -371,9 +398,16 @@ const emit = defineEmits<{
 
 @media (max-width: 820px) {
   .timing-row {
-    grid-template-columns: 26px 1fr 68px 46px 68px;
-    padding-inline: 0.8rem;
-    font-size: 0.78rem;
+    grid-template-columns: 22px minmax(72px, 1fr) 64px 28px 62px;
+    padding-inline: 0.65rem;
+    gap: 4px;
+    font-size: 0.76rem;
+  }
+  .col-driver {
+    gap: 5px;
+  }
+  .col-tyre {
+    justify-content: center;
   }
   .stint {
     display: none;

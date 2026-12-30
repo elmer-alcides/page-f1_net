@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useSeasonTheme } from '@/composables/useSeasonTheme';
 import { useLiveRace } from '@/composables/useLiveRace';
@@ -7,7 +7,7 @@ import F1NavIcon from '@/components/ui/F1NavIcon.vue';
 
 const route = useRoute();
 const { isNeutralBroadcast } = useSeasonTheme();
-const { session } = useLiveRace();
+const { session, checkLiveSessionStatus } = useLiveRace();
 
 const navItems: Array<{
   id: 'resumen' | 'pilotos' | 'constructores' | 'calendario';
@@ -21,8 +21,11 @@ const navItems: Array<{
   { id: 'calendario', label: 'Calendario', to: '/calendario' },
 ];
 
-const isLiveRoute = computed(() => route.path === '/en-vivo');
-const hasActiveLive = computed(() => Boolean(session.value?.isLiveNow || isLiveRoute.value));
+const hasActiveLive = computed(() => Boolean(session.value?.isLiveNow));
+
+onMounted(() => {
+  void checkLiveSessionStatus();
+});
 
 function isActive(to: string): boolean {
   return to === '/' ? route.path === '/' : route.path.startsWith(to);

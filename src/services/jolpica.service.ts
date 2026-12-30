@@ -25,6 +25,11 @@ interface CacheEntry<T> {
 const memoryCache = new Map<string, CacheEntry<unknown>>();
 const inFlightRevalidations = new Set<string>();
 
+export function clearJolpicaCache(): void {
+  memoryCache.clear();
+  inFlightRevalidations.clear();
+}
+
 function readStorageCache<T>(key: string): CacheEntry<T> | null {
   if (typeof localStorage === 'undefined') return null;
   try {
@@ -146,7 +151,7 @@ export async function fetchDriverStandings(): Promise<{ season: string; standing
 
   const list = json.MRData.StandingsTable.StandingsLists[0]?.DriverStandings ?? [];
   const standings: DriverStanding[] = list.map((item, idx) => {
-    const teamName = item.Constructors[0]?.name ?? 'Mercedes';
+    const teamName = item.Constructors[0]?.name ?? '';
     const meta = getTeamMeta(teamName);
     const code = item.Driver.code || item.Driver.familyName.slice(0, 3).toUpperCase();
     return {
@@ -235,7 +240,7 @@ export async function fetchCalendarRaces(): Promise<CalendarRace[]> {
   return calendarRes.MRData.RaceTable.Races.map((race) => {
     const round = Number(race.round);
     const winner = winnersByRound.get(round);
-    const raceTimeMs = new Date(`${race.date}T${race.time || '14:00:00Z'}`).getTime();
+    const raceTimeMs = new Date(`${race.date}T${race.time || '23:59:59Z'}`).getTime();
     let status: CalendarRace['status'] = 'upcoming';
 
     if (winner) {
@@ -255,7 +260,7 @@ export async function fetchCalendarRaces(): Promise<CalendarRace[]> {
       country: race.Circuit.Location.country,
       countryCode: getCountryCodeFromCountry(race.Circuit.Location.country),
       date: race.date,
-      time: race.time || '14:00:00Z',
+      time: race.time ?? '',
       circuitImageUrl: trackAsset.url,
       invertCircuit: trackAsset.invert,
       status,

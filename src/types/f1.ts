@@ -104,39 +104,92 @@ export interface LiveDriverRow {
   fullName: string;
   teamSlug: TeamSlug;
   teamColor: string;
-  gapToLeader: number;
-  interval: number;
-  tyre: TyreCompound;
-  stintLaps: number;
+  gapToLeader: number | null;
+  gapText: string;
+  interval: number | null;
+  intervalText: string;
+  tyre: TyreCompound | null;
+  stintLaps: number | null;
   lastLap: string;
   lapHighlight: 'purple' | 'green' | 'none';
   status: 'active' | 'out';
-  trackProgress: number;
-  speedFactor: number;
+  statusLabel?: 'DNF' | 'DNS' | 'DSQ';
   delta?: 'up' | 'down' | null;
 }
 
 export interface RaceControlItem {
   id: string;
-  lap: number;
-  tag: 'DRS' | 'RÁPIDA' | 'BOXES' | 'PISTA' | 'AMARILLA' | 'ROJA' | 'REBASE' | 'OUT';
+  lap: number | null;
+  sector: number | null;
+  date: string | null;
+  flag: string | null;
+  tag: 'DRS' | 'RÁPIDA' | 'BOXES' | 'PISTA' | 'AMARILLA' | 'ROJA' | 'SC' | 'OUT';
   message: string;
   tone: 'green' | 'purple' | 'neutral' | 'yellow' | 'red';
 }
 
 export interface LiveSessionInfo {
   sessionKey: number;
+  meetingKey: number;
   meetingName: string;
   sessionName: string;
   circuitShortName: string;
   countryName: string;
+  circuitInfoUrl: string | null;
   dateStart: string;
   dateEnd: string;
   isLiveNow: boolean;
-  currentLap: number;
-  totalLaps: number;
-  trackTemp: number;
-  airTemp: number;
-  windSpeed: number;
-  rainfall: boolean;
+  currentLap: number | null;
+  totalLaps: number | null;
+  trackTemp: number | null;
+  airTemp: number | null;
+  windSpeed: number | null;
+  rainfall: boolean | null;
+}
+
+export interface CircuitCorner {
+  number: number;
+  x: number;
+  y: number;
+  angle: number;
+}
+
+export interface CircuitMarshalSector {
+  number: number;
+  x: number;
+  y: number;
+}
+
+export interface CircuitGeometry {
+  x: number[];
+  y: number[];
+  rotation: number;
+  corners: CircuitCorner[];
+  marshalSectors: CircuitMarshalSector[];
+  miniSectorsIndexes: number[];
+}
+
+export interface CarTrackLocation {
+  driverNumber: number;
+  x: number;
+  y: number;
+  date: string;
+}
+
+export interface SessionTelemetryStats {
+  fastestLap: {
+    time: string;
+    driverCode: string;
+    lapNumber: number;
+  } | null;
+  topSpeed: {
+    speedKmh: number;
+    driverCode: string;
+  } | null;
+}
+
+export interface ReplayLapRange {
+  lapNumber: number;
+  startMs: number;
+  endMs: number;
 }
