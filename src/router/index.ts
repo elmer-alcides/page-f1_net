@@ -6,6 +6,7 @@ import PilotoDetalleView from '@/views/PilotoDetalleView.vue';
 import ConstructoresView from '@/views/ConstructoresView.vue';
 import CalendarioView from '@/views/CalendarioView.vue';
 import EnVivoView from '@/views/EnVivoView.vue';
+import NotFoundView from '@/views/NotFoundView.vue';
 
 export const activeTransitionDriverId = ref<string | null>(null);
 const savedScrollByPath = new Map<string, number>();
@@ -36,6 +37,10 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
     description:
       'Seguimiento de sesión en vivo de Fórmula 1: posiciones, intervalos, neumáticos y estado de pista.',
   },
+  'not-found': {
+    title: '404 — Página no encontrada | F1.Net',
+    description: 'La ruta solicitada no existe en F1.Net.',
+  },
 };
 
 const router = createRouter({
@@ -58,6 +63,7 @@ const router = createRouter({
     { path: '/constructores', name: 'constructores', component: ConstructoresView },
     { path: '/calendario', name: 'calendario', component: CalendarioView },
     { path: '/en-vivo', name: 'en-vivo', component: EnVivoView },
+    { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView },
   ],
 });
 

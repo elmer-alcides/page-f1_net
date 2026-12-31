@@ -16,9 +16,9 @@ onMounted(() => {
 });
 
 watch(
-  () => route.path,
-  (path) => {
-    setNeutralMode(path === '/en-vivo');
+  () => [route.path, route.name],
+  ([path, name]) => {
+    setNeutralMode(path === '/en-vivo' || name === 'not-found');
   },
   { immediate: true },
 );
@@ -27,7 +27,7 @@ watch(
 <template>
   <div class="app-shell">
     <AppHeader />
-    <NewsBanner v-if="route.path !== '/en-vivo'" />
+    <NewsBanner v-if="route.path !== '/en-vivo' && route.name !== 'not-found'" />
     <main class="app-main">
       <RouterView />
     </main>
