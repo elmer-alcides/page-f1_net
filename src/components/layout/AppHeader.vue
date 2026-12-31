@@ -28,6 +28,7 @@ onMounted(() => {
 });
 
 function isActive(to: string): boolean {
+  if (route.name === 'not-found') return false;
   return to === '/' ? route.path === '/' : route.path.startsWith(to);
 }
 </script>

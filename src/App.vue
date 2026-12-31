@@ -25,13 +25,13 @@ watch(
 </script>
 
 <template>
-  <div class="app-shell">
-    <AppHeader />
+  <div class="app-shell" :class="{ 'app-shell--bare': route.name === 'not-found' }">
+    <AppHeader v-if="route.name !== 'not-found'" />
     <NewsBanner v-if="route.path !== '/en-vivo' && route.name !== 'not-found'" />
     <main class="app-main">
       <RouterView />
     </main>
-    <AppFooter />
+    <AppFooter v-if="route.name !== 'not-found'" />
   </div>
 </template>
 
@@ -47,7 +47,7 @@ watch(
 }
 
 @media (max-width: 720px) {
-  .app-shell {
+  .app-shell:not(.app-shell--bare) {
     padding-bottom: 64px;
   }
 }
